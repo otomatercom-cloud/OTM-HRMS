@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_employee_view_form_otm_leave_attendance" model="ir.ui.view">
+        <field name="name">hr.employee.form.logic.leave.attendance</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button type="object" name="action_view_logic_leave_allocations"
+                        class="oe_stat_button" icon="fa-calendar">
+                    <field name="logic_leave_allocation_count" widget="statinfo" string="Leave Allocations"/>
+                </button>
+            </xpath>
+
+            <!-- Dedicated tab: everything this module adds to an employee
+                 record, organized in one place instead of scattered after
+                 the Department field on the Work tab. -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Leave &amp; Attendance" name="otm_leave_attendance_page">
+                    <group>
+                        <group string="General">
+                            <field name="logic_branch_id"/>
+                            <field name="logic_employment_type_id"/>
+                            <field name="logic_joining_date"/>
+                            <field name="logic_probation_days"/>
+                            <field name="logic_probation_end_date"/>
+                        </group>
+                        <group string="Shift">
+                            <field name="logic_shift_id"/>
+                            <p class="text-muted" colspan="2" invisible="not logic_shift_id">
+                                Assigning a Shift automatically updates this employee's working
+                                calendar and office start time used for late-arrival detection.
+                            </p>
+                        </group>
+                    </group>
+
+                    <group string="Leave Allocations">
+                        <field name="logic_leave_allocation_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="leave_type_id"/>
+                                <field name="allocated_days"/>
+                                <field name="used_days"/>
+                                <field name="balance" readonly="1"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="state" widget="badge"
+                                       decoration-success="state == 'confirmed'"
+                                       decoration-muted="state == 'refused'"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

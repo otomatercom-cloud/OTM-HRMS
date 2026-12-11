@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_company_view_form_otm_leave_attendance" model="ir.ui.view">
+        <field name="name">res.company.form.logic.leave.attendance</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Leave &amp; Attendance">
+                    <group string="Approval Chains">
+                        <field name="logic_regularization_approval_level_ids" widget="many2many_tags"/>
+                        <field name="logic_comp_off_approval_level_ids" widget="many2many_tags"/>
+                    </group>
+                    <group string="Comp Off">
+                        <field name="logic_comp_off_expiry_days"/>
+                        <field name="logic_overtime_threshold_hours"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

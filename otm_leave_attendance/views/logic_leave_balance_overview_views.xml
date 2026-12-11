@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- All Employees Leave Balance: a plain Owl HTML table (Employees x
+         Leave Types, Balance as the cell value) instead of the standard
+         Odoo pivot view, so it's immediately familiar to non-technical HR
+         users - same pattern as this module's other dashboards.
+
+         The action used to be an ir.actions.act_window (pivot/list). Data
+         files can't change an existing external id's model in place, so
+         the old act_window record (and any pivot/list/search views that
+         pointed only at it) is explicitly deleted here before the same
+         external id is recreated as an ir.actions.client. -->
+    <delete id="logic_leave_balance_overview_action" model="ir.actions.act_window"/>
+    <delete id="logic_leave_allocation_view_pivot_balance" model="ir.ui.view"/>
+    <delete id="logic_leave_allocation_view_list_balance" model="ir.ui.view"/>
+    <delete id="logic_leave_allocation_view_search_balance" model="ir.ui.view"/>
+
+    <record id="logic_leave_balance_overview_action" model="ir.actions.client">
+        <field name="name">All Employees Leave Balance</field>
+        <field name="tag">otm_leave_attendance.leave_balance_overview</field>
+    </record>
+</odoo>

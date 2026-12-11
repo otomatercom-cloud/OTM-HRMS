@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_leave_balance_dashboard_action" model="ir.actions.client">
+        <field name="name">My Leave Balance</field>
+        <field name="tag">otm_leave_attendance.leave_balance_dashboard</field>
+    </record>
+</odoo>

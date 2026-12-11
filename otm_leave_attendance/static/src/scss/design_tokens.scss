@@ -1,0 +1,79 @@
+// Logic Leave & Attendance - shared design tokens
+// Loaded before the individual dashboard stylesheets (see manifest asset
+// order) so every dashboard draws from the same palette instead of each
+// inventing its own ad-hoc colors.
+
+:root {
+    --logic-primary: #4f46e5;
+    --logic-primary-dark: #4338ca;
+    --logic-primary-light: #eef2ff;
+
+    --logic-blue: #3b82f6;
+    --logic-green: #10b981;
+    --logic-orange: #f97316;
+    --logic-red: #ef4444;
+    --logic-purple: #a855f7;
+    --logic-teal: #14b8a6;
+    --logic-amber: #f59e0b;
+    --logic-slate: #64748b;
+
+    --logic-card-radius: 16px;
+    --logic-card-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --logic-card-shadow-hover: 0 8px 28px rgba(15, 23, 42, 0.10);
+    --logic-border: #eef1f6;
+}
+
+// Reusable colored icon badge for card/section headers, used across
+// dashboards instead of plain black text everywhere.
+.logic-icon-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #ffffff;
+    flex: 0 0 auto;
+
+    &.logic-badge-blue { background: linear-gradient(135deg, #60a5fa, var(--logic-blue)); }
+    &.logic-badge-green { background: linear-gradient(135deg, #34d399, var(--logic-green)); }
+    &.logic-badge-orange { background: linear-gradient(135deg, #fb923c, var(--logic-orange)); }
+    &.logic-badge-purple { background: linear-gradient(135deg, #c084fc, var(--logic-purple)); }
+    &.logic-badge-red { background: linear-gradient(135deg, #f87171, var(--logic-red)); }
+    &.logic-badge-teal { background: linear-gradient(135deg, #2dd4bf, var(--logic-teal)); }
+    &.logic-badge-amber { background: linear-gradient(135deg, #fbbf24, var(--logic-amber)); }
+}
+
+// Floating "Apply Leave" quick-access button - present on Overview and
+// Leave Balance pages so applying for leave never needs more than one
+// click from anywhere on those pages.
+.logic-fab {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--logic-primary), var(--logic-primary-dark));
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 14px;
+    border: none;
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.35);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(79, 70, 229, 0.45);
+        color: #ffffff;
+    }
+
+    i {
+        font-size: 16px;
+    }
+}

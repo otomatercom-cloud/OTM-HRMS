@@ -1,0 +1,129 @@
+.aro-container {
+    padding: 24px;
+    background: #f8fafc;
+    min-height: 100%;
+
+    h2 {
+        font-weight: 700;
+        margin: 0;
+        color: #1e293b;
+    }
+}
+
+.aro-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.aro-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    .aro-search {
+        min-width: 240px;
+    }
+
+    select {
+        min-width: 180px;
+    }
+
+    .aro-to {
+        color: #64748b;
+    }
+}
+
+.aro-table-wrap {
+    background: #ffffff;
+    border-radius: var(--logic-card-radius, 16px);
+    box-shadow: var(--logic-card-shadow, 0 4px 20px rgba(15, 23, 42, 0.06));
+    overflow: auto;
+    max-height: 72vh;
+}
+
+.aro-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+    thead th {
+        position: sticky;
+        top: 0;
+        background: #4f46e5;
+        color: #ffffff;
+        font-weight: 600;
+        text-align: center;
+        padding: 12px 10px;
+        white-space: nowrap;
+        z-index: 2;
+    }
+
+    .aro-th-employee {
+        text-align: left;
+        left: 0;
+        z-index: 3;
+        min-width: 170px;
+    }
+
+    tbody td {
+        padding: 10px;
+        text-align: center;
+        border-bottom: 1px solid #eef1f6;
+        white-space: nowrap;
+    }
+
+    .aro-td-employee {
+        text-align: left;
+        font-weight: 600;
+        color: #1e293b;
+        position: sticky;
+        left: 0;
+        background: #ffffff;
+        z-index: 1;
+    }
+
+    .aro-td-department {
+        text-align: left;
+        color: #64748b;
+    }
+
+    tbody tr:hover td {
+        background: #f8fafc;
+    }
+    tbody tr:hover .aro-td-employee {
+        background: #f8fafc;
+    }
+
+    .aro-td-empty {
+        text-align: center;
+        color: #94a3b8;
+        padding: 32px;
+    }
+}
+
+.aro-flag-yes {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.aro-regularize-btn {
+    padding: 0;
+    font-size: 12px;
+    color: #4f46e5;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.aro-loading {
+    text-align: center;
+    padding: 48px;
+    color: #64748b;
+}

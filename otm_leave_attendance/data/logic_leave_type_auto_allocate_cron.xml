@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_auto_allocate_eligible_leaves" model="ir.cron">
+        <field name="name">Leave &amp; Attendance: Auto-Allocate Eligible Leaves</field>
+        <field name="model_id" ref="model_logic_leave_type"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_allocate_eligible_leaves()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <!-- Checks every employee's Joining Date daily against each Leave
+             Type's "Auto-Allocate After (Years of Service)" setting - see
+             Configuration > Leave Types > Automatic Allocation tab. -->
+    </record>
+</odoo>

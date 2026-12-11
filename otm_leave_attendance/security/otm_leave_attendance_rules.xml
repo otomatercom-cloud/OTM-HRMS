@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Multi-company: hide records belonging to a company the user
+             doesn't have access to. Applies to every group; no per-group
+             exceptions needed here. -->
+        <record id="rule_logic_leave_type_company" model="ir.rule">
+            <field name="name">Leave Type: multi-company</field>
+            <field name="model_id" ref="model_logic_leave_type"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_logic_holiday_company" model="ir.rule">
+            <field name="name">Holiday: multi-company</field>
+            <field name="model_id" ref="model_logic_holiday"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_logic_leave_policy_company" model="ir.rule">
+            <field name="name">Leave Policy: multi-company</field>
+            <field name="model_id" ref="model_logic_leave_policy"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <record id="rule_logic_leave_allocation_company" model="ir.rule">
+            <field name="name">Leave Allocation: multi-company</field>
+            <field name="model_id" ref="model_logic_leave_allocation"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Employees only see their own allocations. Reporting managers
+             and above get an explicit unrestricted rule below - since
+             they're also members of group_employee via implication, Odoo
+             OR-combines both rules for them: (own) OR (all) = all. -->
+        <record id="rule_logic_leave_allocation_own" model="ir.rule">
+            <field name="name">Leave Allocation: employees see only their own</field>
+            <field name="model_id" ref="model_logic_leave_allocation"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_employee'))]"/>
+        </record>
+
+        <record id="rule_logic_leave_allocation_manager_all" model="ir.rule">
+            <field name="name">Leave Allocation: managers see all</field>
+            <field name="model_id" ref="model_logic_leave_allocation"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_reporting_manager'))]"/>
+        </record>
+
+        <!-- Leave Requests: same escalating (own) -> (own + direct reports)
+             -> (all) visibility pattern as Leave Allocation above. -->
+        <record id="rule_logic_leave_request_own" model="ir.rule">
+            <field name="name">Leave Request: employees see only their own</field>
+            <field name="model_id" ref="model_logic_leave_request"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_employee'))]"/>
+        </record>
+
+        <record id="rule_logic_leave_request_team" model="ir.rule">
+            <field name="name">Leave Request: reporting managers see their team</field>
+            <field name="model_id" ref="model_logic_leave_request"/>
+            <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_reporting_manager'))]"/>
+        </record>
+
+        <record id="rule_logic_leave_request_all" model="ir.rule">
+            <field name="name">Leave Request: HR sees all</field>
+            <field name="model_id" ref="model_logic_leave_request"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_hr_executive'))]"/>
+        </record>
+
+        <!-- Regularization Requests: same escalating pattern. -->
+        <record id="rule_logic_regularization_request_own" model="ir.rule">
+            <field name="name">Regularization Request: employees see only their own</field>
+            <field name="model_id" ref="model_logic_regularization_request"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_employee'))]"/>
+        </record>
+
+        <record id="rule_logic_regularization_request_team" model="ir.rule">
+            <field name="name">Regularization Request: reporting managers see their team</field>
+            <field name="model_id" ref="model_logic_regularization_request"/>
+            <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_reporting_manager'))]"/>
+        </record>
+
+        <record id="rule_logic_regularization_request_all" model="ir.rule">
+            <field name="name">Regularization Request: HR sees all</field>
+            <field name="model_id" ref="model_logic_regularization_request"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_hr_executive'))]"/>
+        </record>
+
+        <!-- Comp Off: same escalating pattern. -->
+        <record id="rule_logic_comp_off_own" model="ir.rule">
+            <field name="name">Comp Off: employees see only their own</field>
+            <field name="model_id" ref="model_logic_comp_off"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_employee'))]"/>
+        </record>
+
+        <record id="rule_logic_comp_off_team" model="ir.rule">
+            <field name="name">Comp Off: reporting managers see their team</field>
+            <field name="model_id" ref="model_logic_comp_off"/>
+            <field name="domain_force">['|', ('employee_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_reporting_manager'))]"/>
+        </record>
+
+        <record id="rule_logic_comp_off_all" model="ir.rule">
+            <field name="name">Comp Off: HR sees all</field>
+            <field name="model_id" ref="model_logic_comp_off"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_hr_executive'))]"/>
+        </record>
+
+        <record id="rule_logic_shift_company" model="ir.rule">
+            <field name="name">Shift: multi-company</field>
+            <field name="model_id" ref="model_logic_shift"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

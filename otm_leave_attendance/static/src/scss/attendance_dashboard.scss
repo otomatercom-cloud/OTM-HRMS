@@ -1,0 +1,161 @@
+// Logic Attendance Dashboard - monthly history styling
+
+$laa-present: #22c55e;
+$laa-absent: #ef4444;
+$laa-week-off: #9ca3af;
+$laa-holiday: #3b82f6;
+$laa-leave: #a855f7;
+$laa-upcoming: #e5e7eb;
+
+.o_laa_root {
+    height: 100%;
+    overflow-y: auto;
+    padding: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 200px);
+}
+
+.o_laa_loading {
+    padding: 40px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.o_laa_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.o_laa_header button {
+    border-radius: 999px;
+}
+
+.o_laa_month_nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.o_laa_month_label {
+    font-size: 18px;
+    font-weight: 700;
+    min-width: 160px;
+    text-align: center;
+    color: var(--logic-primary-dark);
+}
+
+.o_laa_stats_grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.o_laa_stat {
+    background: #ffffff;
+    border-radius: var(--logic-card-radius);
+    box-shadow: var(--logic-card-shadow);
+    padding: 18px;
+    text-align: center;
+    transition: transform 0.15s ease;
+
+    &:hover { transform: translateY(-2px); }
+    &:nth-child(1) { border-bottom: 3px solid var(--logic-green); }
+    &:nth-child(2) { border-bottom: 3px solid var(--logic-blue); }
+    &:nth-child(3) { border-bottom: 3px solid var(--logic-orange); }
+    &:nth-child(4) { border-bottom: 3px solid var(--logic-purple); }
+}
+
+.o_laa_stat_icon {
+    font-size: 20px;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.o_laa_stat_value {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.o_laa_stat_label {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+}
+
+.o_laa_table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
+    border-radius: var(--logic-card-radius);
+    box-shadow: var(--logic-card-shadow);
+    overflow: hidden;
+
+    th {
+        text-align: left;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #94a3b8;
+        border-bottom: 2px solid #e2e8f0;
+        padding: 10px 14px;
+    }
+
+    td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:hover {
+        background: #f8fafc;
+    }
+}
+
+.o_laa_weekday {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+.o_laa_remark_badge {
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    display: inline-block;
+
+    .o_laa_status_present & { background: rgba($laa-present, 0.15); color: darken($laa-present, 10%); }
+    .o_laa_status_absent & { background: rgba($laa-absent, 0.15); color: darken($laa-absent, 5%); }
+    .o_laa_status_week_off & { background: rgba($laa-week-off, 0.2); color: #475569; }
+    .o_laa_status_holiday & { background: rgba($laa-holiday, 0.15); color: darken($laa-holiday, 10%); }
+    .o_laa_status_leave & { background: rgba($laa-leave, 0.15); color: darken($laa-leave, 10%); }
+    .o_laa_status_leave_pending & { background: rgba(#f59e0b, 0.15); color: darken(#f59e0b, 15%); }
+    .o_laa_status_upcoming & { background: $laa-upcoming; color: #94a3b8; }
+}
+
+.o_laa_late_icon {
+    color: #f97316;
+    margin-left: 6px;
+}
+
+.o_laa_remote_icon {
+    color: #3b82f6;
+    margin-left: 6px;
+}
+
+@media (max-width: 768px) {
+    .o_laa_stats_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .o_laa_table {
+        font-size: 13px;
+        th, td { padding: 6px 8px; }
+    }
+}

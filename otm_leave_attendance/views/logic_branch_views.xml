@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_branch_action_employees" model="ir.actions.act_window">
+        <field name="name">Branch Employees</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('logic_branch_id', '=', active_id)]</field>
+        <field name="context">{'default_logic_branch_id': active_id}</field>
+    </record>
+
+    <record id="logic_branch_view_list" model="ir.ui.view">
+        <field name="name">logic.branch.list</field>
+        <field name="model">logic.branch</field>
+        <field name="arch" type="xml">
+            <list string="Branches">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="manager_id"/>
+                <field name="employee_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="logic_branch_view_form" model="ir.ui.view">
+        <field name="name">logic.branch.form</field>
+        <field name="model">logic.branch</field>
+        <field name="arch" type="xml">
+            <form string="Branch">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="action" name="%(logic_branch_action_employees)d"
+                                class="oe_stat_button" icon="fa-users"
+                                context="{'default_logic_branch_id': id}">
+                            <field name="employee_count" widget="statinfo" string="Employees"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Kochi Branch"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="manager_id"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Address">
+                        <field name="address" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="logic_branch_view_search" model="ir.ui.view">
+        <field name="name">logic.branch.search</field>
+        <field name="model">logic.branch</field>
+        <field name="arch" type="xml">
+            <search string="Branches">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="manager_id"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="logic_branch_action" model="ir.actions.act_window">
+        <field name="name">Branches</field>
+        <field name="res_model">logic.branch</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first branch</p>
+        </field>
+    </record>
+</odoo>

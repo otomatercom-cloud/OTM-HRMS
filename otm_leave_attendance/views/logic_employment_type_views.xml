@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_employment_type_view_list" model="ir.ui.view">
+        <field name="name">logic.employment.type.list</field>
+        <field name="model">logic.employment.type</field>
+        <field name="arch" type="xml">
+            <list string="Employment Types" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="logic_employment_type_action" model="ir.actions.act_window">
+        <field name="name">Employment Types</field>
+        <field name="res_model">logic.employment.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first employment type</p>
+            <p>e.g. Permanent, Contract, Intern, Probation.</p>
+        </field>
+    </record>
+</odoo>

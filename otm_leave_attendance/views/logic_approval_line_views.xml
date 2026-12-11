@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_approval_line_view_list" model="ir.ui.view">
+        <field name="name">logic.approval.line.list</field>
+        <field name="model">logic.approval.line</field>
+        <field name="arch" type="xml">
+            <list string="Approval Trail" create="0">
+                <field name="res_model"/>
+                <field name="res_id"/>
+                <field name="sequence"/>
+                <field name="level_name"/>
+                <field name="approver_id"/>
+                <field name="state" decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-warning="state == 'sent_back'"/>
+                <field name="action_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="logic_approval_line_view_search" model="ir.ui.view">
+        <field name="name">logic.approval.line.search</field>
+        <field name="model">logic.approval.line</field>
+        <field name="arch" type="xml">
+            <search string="Approval Trail">
+                <field name="approver_id"/>
+                <field name="res_model"/>
+                <filter string="Pending" name="filter_pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="My Pending Approvals" name="filter_my_pending"
+                        domain="[('state', '=', 'pending'), ('approver_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Document" name="group_res_model" context="{'group_by': 'res_model'}"/>
+                <filter string="Approver" name="group_approver" context="{'group_by': 'approver_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="logic_approval_line_action" model="ir.actions.act_window">
+        <field name="name">Approval Trail</field>
+        <field name="res_model">logic.approval.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_filter_my_pending': 1}</field>
+    </record>
+</odoo>

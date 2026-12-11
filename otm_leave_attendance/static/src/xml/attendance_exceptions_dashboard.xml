@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="otm_leave_attendance.AttendanceExceptionsDashboard">
+        <div class="o_lae_root">
+            <div class="o_lae_header">
+                <h2 class="o_lae_page_title">Attendance Exceptions</h2>
+                <div class="o_lae_header_actions">
+                    <button class="btn btn-outline-secondary" t-on-click="onExportCsv" t-att-disabled="!state.data">
+                        <i class="fa fa-download"/> Export to CSV
+                    </button>
+                    <button class="btn btn-outline-primary" t-on-click="onRefresh">
+                        <i class="fa fa-refresh"/> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="o_lae_filters">
+                <div class="o_lae_date_nav">
+                    <button class="btn btn-link" t-on-click="() => this.onShiftDate(-1)"><i class="fa fa-chevron-left"/></button>
+                    <input type="date" class="o_lae_date_input" t-att-value="state.selectedDate" t-on-change="onDateChange"/>
+                    <button class="btn btn-link" t-on-click="() => this.onShiftDate(1)"><i class="fa fa-chevron-right"/></button>
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="onToday">Today</button>
+                </div>
+                <select class="o_lae_employee_select" t-on-change="onEmployeeChange">
+                    <option value="">All Employees</option>
+                    <t t-foreach="state.employeeOptions" t-as="employee" t-key="employee.id">
+                        <option t-att-value="employee.id" t-att-selected="isEmployeeSelected(employee.id)">
+                            <t t-esc="employee.name"/>
+                        </option>
+                    </t>
+                </select>
+            </div>
+
+            <div t-if="state.loading" class="o_lae_loading">
+                <i class="fa fa-circle-o-notch fa-spin"/> Loading...
+            </div>
+
+            <div t-elif="state.error and !state.data" class="alert alert-danger m-3">
+                <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>
+            </div>
+
+            <div t-else="" class="o_lae_content">
+                <div class="o_lae_date" t-esc="state.data.date"/>
+
+                <div class="o_lae_live_panel">
+                    <div class="o_lae_section_title">
+                        <span class="logic-icon-badge logic-badge-green"><i class="fa fa-circle"/></span>
+                        Currently Checked In
+                        <span class="o_lae_live_count" t-esc="state.currentlyCheckedIn.length"/>
+                    </div>
+                    <div t-if="state.currentlyCheckedIn.length === 0" class="o_lae_empty">No one is checked in right now.</div>
+                    <table t-else="" class="o_lae_live_table">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Check In</th>
+                                <th>Worked So Far</th>
+                                <th/>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.currentlyCheckedIn" t-as="entry" t-key="entry.attendance_id">
+                                <td t-esc="entry.employee_name"/>
+                                <td t-esc="formatTime(entry.check_in)"/>
+                                <td t-esc="formatHours(entry.worked_hours_so_far)"/>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            t-att-disabled="isCheckoutPending(entry.attendance_id)"
+                                            t-on-click="() => this.onManualCheckout(entry)">
+                                        <i class="fa fa-sign-out"/> Check Out
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="o_lae_kpi_row">
+                    <div class="o_lae_kpi o_lae_kpi_danger">
+                        <div class="o_lae_kpi_value" t-esc="state.data.today_absent_count"/>
+                        <div class="o_lae_kpi_label">Today's Absentees</div>
+                    </div>
+                    <div class="o_lae_kpi o_lae_kpi_warning">
+                        <div class="o_lae_kpi_value" t-esc="state.data.late_comers.length"/>
+                        <div class="o_lae_kpi_label">Late Comers</div>
+                    </div>
+                    <div class="o_lae_kpi o_lae_kpi_orange">
+                        <div class="o_lae_kpi_value" t-esc="state.data.time_not_met.length"/>
+                        <div class="o_lae_kpi_label">Time Not Met</div>
+                    </div>
+                    <div class="o_lae_kpi o_lae_kpi_muted">
+                        <div class="o_lae_kpi_value" t-esc="state.data.missed_clock_out.length"/>
+                        <div class="o_lae_kpi_label">Missed Clock Out</div>
+                    </div>
+                </div>
+
+                <div class="o_lae_sections">
+                    <div class="o_lae_section">
+                        <div class="o_lae_section_title"><span class="logic-icon-badge logic-badge-red"><i class="fa fa-user-times"/></span> Missed Clock In / Today's Absentees</div>
+                        <div t-if="state.data.missed_clock_in.length === 0" class="o_lae_empty">No one missing today.</div>
+                        <div t-foreach="state.data.missed_clock_in" t-as="row" t-key="row.employee_id" class="o_lae_row">
+                            <span t-esc="row.employee_name"/>
+                            <button class="btn btn-sm btn-link o_lae_regularize_btn" t-on-click="() => this.onRegularize(row.employee_id)">Regularize</button>
+                        </div>
+                    </div>
+
+                    <div class="o_lae_section">
+                        <div class="o_lae_section_title"><span class="logic-icon-badge logic-badge-amber"><i class="fa fa-clock-o"/></span> Late Comers</div>
+                        <div t-if="state.data.late_comers.length === 0" class="o_lae_empty">No late arrivals today.</div>
+                        <div t-foreach="state.data.late_comers" t-as="row" t-key="row.employee_id + row.check_in" class="o_lae_row">
+                            <span t-esc="row.employee_name"/>
+                            <span class="o_lae_row_detail">
+                                In at <t t-esc="formatTime(row.check_in)"/> - late by <t t-esc="formatHours(row.late_by_hours)"/>
+                            </span>
+                            <button class="btn btn-sm btn-link o_lae_regularize_btn" t-on-click="() => this.onRegularize(row.employee_id)">Regularize</button>
+                        </div>
+                    </div>
+
+                    <div class="o_lae_section">
+                        <div class="o_lae_section_title"><span class="logic-icon-badge logic-badge-orange"><i class="fa fa-hourglass-half"/></span> Time Not Met</div>
+                        <div t-if="state.data.time_not_met.length === 0" class="o_lae_empty">Everyone met their required hours.</div>
+                        <div t-foreach="state.data.time_not_met" t-as="row" t-key="row.employee_id" class="o_lae_row">
+                            <span t-esc="row.employee_name"/>
+                            <span class="o_lae_row_detail">
+                                Worked <t t-esc="formatHours(row.worked_hours)"/> - short by <t t-esc="formatHours(row.short_by_hours)"/>
+                            </span>
+                            <button class="btn btn-sm btn-link o_lae_regularize_btn" t-on-click="() => this.onRegularize(row.employee_id)">Regularize</button>
+                        </div>
+                    </div>
+
+                    <div class="o_lae_section">
+                        <div class="o_lae_section_title"><span class="logic-icon-badge logic-badge-purple"><i class="fa fa-sign-out"/></span> Missed Clock Out</div>
+                        <div t-if="state.data.missed_clock_out.length === 0" class="o_lae_empty">No open, forgotten punches.</div>
+                        <div t-foreach="state.data.missed_clock_out" t-as="row" t-key="row.attendance_id" class="o_lae_row">
+                            <span t-esc="row.employee_name"/>
+                            <span class="o_lae_row_detail">Checked in <t t-esc="formatTime(row.check_in)"/>, never checked out</span>
+                            <button class="btn btn-sm btn-link o_lae_regularize_btn" t-on-click="() => this.onRegularize(row.employee_id)">Regularize</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

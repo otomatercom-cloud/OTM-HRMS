@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_shift_action_employees" model="ir.actions.act_window">
+        <field name="name">Shift Employees</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('logic_shift_id', '=', active_id)]</field>
+        <field name="context">{'default_logic_shift_id': active_id}</field>
+    </record>
+
+    <record id="logic_shift_view_list" model="ir.ui.view">
+        <field name="name">logic.shift.list</field>
+        <field name="model">logic.shift</field>
+        <field name="arch" type="xml">
+            <list string="Shifts">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="shift_type"/>
+                <field name="employee_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="logic_shift_view_form" model="ir.ui.view">
+        <field name="name">logic.shift.form</field>
+        <field name="model">logic.shift</field>
+        <field name="arch" type="xml">
+            <form string="Shift">
+                <header>
+                    <button string="Generate / Update Schedule" type="object"
+                            name="action_generate_schedule" class="btn-primary"/>
+                    <button string="Reset to Default Times" type="object"
+                            name="action_reset_default_lines"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="action" name="%(logic_shift_action_employees)d"
+                                class="oe_stat_button" icon="fa-users"
+                                context="{'default_logic_shift_id': id}">
+                            <field name="employee_count" widget="statinfo" string="Employees"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Morning Shift"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="shift_type"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="grace_time"/>
+                            <field name="break_time"/>
+                            <field name="min_hours"/>
+                            <field name="max_hours"/>
+                        </group>
+                    </group>
+                    <group string="Weekly Schedule">
+                        <field name="line_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="weekday" readonly="1"/>
+                                <field name="is_working"/>
+                                <field name="time_from" widget="float_time" invisible="not is_working"/>
+                                <field name="time_to" widget="float_time" invisible="not is_working"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group>
+                        <field name="resource_calendar_id" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="logic_shift_view_search" model="ir.ui.view">
+        <field name="name">logic.shift.search</field>
+        <field name="model">logic.shift</field>
+        <field name="arch" type="xml">
+            <search string="Shifts">
+                <field name="name"/>
+                <field name="shift_type"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="logic_shift_action" model="ir.actions.act_window">
+        <field name="name">Shifts</field>
+        <field name="res_model">logic.shift</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first shift</p>
+        </field>
+    </record>
+</odoo>

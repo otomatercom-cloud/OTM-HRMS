@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="otm_leave_attendance.OverviewDashboard">
+        <div class="o_lod_root">
+            <h2 class="o_lod_page_title">Overview</h2>
+
+            <div t-if="state.loading" class="o_lod_loading">
+                <i class="fa fa-circle-o-notch fa-spin"/> Loading overview...
+            </div>
+
+            <div t-elif="state.error and !state.data" class="alert alert-danger m-3">
+                <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>
+            </div>
+
+            <div t-else="" class="o_lod_grid">
+
+                <!-- Time & Attendance -->
+                <div class="o_lod_card o_lod_card_wide">
+                    <div class="o_lod_card_split">
+                        <div class="o_lod_attendance_summary">
+                            <!-- Live ticking "worked today" counter, check-in/out
+                                 buttons, progress bar, required/remaining/late-by:
+                                 this is attendance_live_counter's own existing
+                                 widget, embedded as-is rather than reimplemented -
+                                 it already handles per-second client-side ticking
+                                 correctly (the DB's worked_hours field only
+                                 updates on check-out, so re-deriving "today" here
+                                 from that field would show a stale 00:00:00). -->
+                            <AttendanceDashboard/>
+                            <hr/>
+                            <div class="o_lod_section_title">
+                                <span class="logic-icon-badge logic-badge-teal"><i class="fa fa-balance-scale"/></span>
+                                This Week
+                            </div>
+                            <div class="o_lod_week_balance">
+                                <div class="o_lod_week_stat">
+                                    <div class="o_lod_mini_stat_value" t-esc="thisWeekRequiredLabel"/>
+                                    <div class="o_lod_muted">Required</div>
+                                </div>
+                                <div class="o_lod_week_stat">
+                                    <div class="o_lod_mini_stat_value" t-esc="thisWeekWorkedLabel"/>
+                                    <div class="o_lod_muted">Worked</div>
+                                </div>
+                                <div t-attf-class="o_lod_week_stat o_lod_week_balance_{{thisWeekBalanceStatus}}">
+                                    <div class="o_lod_mini_stat_value" t-esc="thisWeekBalanceLabel"/>
+                                    <div class="o_lod_muted">Balance</div>
+                                </div>
+                            </div>
+                            <hr/>
+                            <div class="o_lod_section_title">
+                                <span class="logic-icon-badge logic-badge-purple"><i class="fa fa-calendar-check-o"/></span>
+                                This Month
+                            </div>
+                            <div class="o_lod_week_balance">
+                                <div class="o_lod_week_stat">
+                                    <div class="o_lod_mini_stat_value" t-esc="thisMonthRequiredLabel"/>
+                                    <div class="o_lod_muted">Required</div>
+                                </div>
+                                <div class="o_lod_week_stat">
+                                    <div class="o_lod_mini_stat_value" t-esc="thisMonthWorkedLabel"/>
+                                    <div class="o_lod_muted">Worked</div>
+                                </div>
+                                <div t-attf-class="o_lod_week_stat o_lod_week_balance_{{thisMonthBalanceStatus}}">
+                                    <div class="o_lod_mini_stat_value" t-esc="thisMonthBalanceLabel"/>
+                                    <div class="o_lod_muted">Balance</div>
+                                </div>
+                            </div>
+                            <hr/>
+                            <div class="o_lod_section_title">
+                                <span class="logic-icon-badge logic-badge-green"><i class="fa fa-line-chart"/></span>
+                                Last 7 Days
+                            </div>
+                            <div class="o_lod_mini_stats">
+                                <div class="o_lod_mini_stat">
+                                    <div class="o_lod_mini_stat_value" t-esc="averageWorkingHoursLabel"/>
+                                    <div class="o_lod_muted">Average Working Hours</div>
+                                </div>
+                                <div class="o_lod_mini_stat">
+                                    <div class="o_lod_mini_stat_value" t-esc="averageBreakLabel"/>
+                                    <div class="o_lod_muted">Average Break Duration</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_lod_attendance_chart">
+                            <div class="o_lod_section_title">
+                                <span class="logic-icon-badge logic-badge-blue"><i class="fa fa-bar-chart"/></span>
+                                Work Hours (Last 7 Days)
+                            </div>
+                            <div class="o_lod_chart_container">
+                                <canvas t-ref="attendanceChart"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leave Balance and Holiday -->
+                <div class="o_lod_card o_lod_card_wide">
+                    <div class="o_lod_section_title">
+                        <span class="logic-icon-badge logic-badge-purple"><i class="fa fa-calendar-check-o"/></span>
+                        Leave Balance and Holiday
+                    </div>
+                    <div class="o_lod_card_split">
+                        <div>
+                            <div class="o_lod_balance_row">
+                                <t t-foreach="state.data.leave.balances" t-as="balance" t-key="balance.name">
+                                    <div class="o_lod_balance_chip">
+                                        <div class="o_lod_balance_value" t-esc="formatBalance(balance.balance)"/>
+                                        <div class="o_lod_muted" t-esc="balance.name"/>
+                                        <button class="btn btn-sm btn-outline-primary o_lod_balance_apply_btn"
+                                                t-on-click="() => this.onApplyLeaveForType(balance.id)">
+                                            Apply Leave
+                                        </button>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="o_lod_upcoming_holidays">
+                                <div class="o_lod_muted">
+                                    <t t-esc="state.data.leave.upcoming_holidays.length"/> Upcoming Holiday(s)
+                                </div>
+                                <div t-foreach="state.data.leave.upcoming_holidays" t-as="holiday" t-key="holiday.name + holiday.date"
+                                     class="o_lod_holiday_row">
+                                    <span class="o_lod_holiday_name" t-esc="holiday.name"/>
+                                    <span class="o_lod_muted" t-esc="formatHolidayDate(holiday.date)"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_lod_leave_chart">
+                            <div class="o_lod_chart_container">
+                                <canvas t-ref="leaveChart"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div class="o_lod_card o_lod_card_wide">
+                    <div class="o_lod_card_split">
+                        <div class="o_lod_calendar_wrap">
+                            <div class="o_lod_section_title">
+                                <span class="logic-icon-badge logic-badge-teal"><i class="fa fa-calendar"/></span>
+                                <t t-esc="calendarMonthLabel"/>
+                            </div>
+                            <table class="o_lod_calendar_table">
+                                <thead>
+                                    <tr>
+                                        <th t-foreach="weekdayHeaders" t-as="wd" t-key="wd" t-esc="wd"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="calendarWeeks" t-as="week" t-key="week_index">
+                                        <td t-foreach="week" t-as="cell" t-key="cell_index"
+                                            t-att-class="cell ? 'o_lod_cal_cell o_lod_cal_status_' + cell.status : 'o_lod_cal_cell o_lod_cal_empty'">
+                                            <span t-if="cell" t-esc="cell.date.split('-')[2]"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="o_lod_calendar_legend">
+                            <div class="o_lod_legend_item"><span class="o_lod_dot o_lod_cal_status_present"/> Present</div>
+                            <div class="o_lod_legend_item"><span class="o_lod_dot o_lod_cal_status_holiday"/> Holiday</div>
+                            <div class="o_lod_legend_item"><span class="o_lod_dot o_lod_cal_status_week_off"/> Week Off</div>
+                            <div class="o_lod_legend_item"><span class="o_lod_dot o_lod_cal_status_leave"/> Leave</div>
+                            <div class="o_lod_legend_item"><span class="o_lod_dot o_lod_cal_status_absent"/> Absent</div>
+                            <hr/>
+                            <div class="o_lod_legend_stat">
+                                <span class="o_lod_legend_stat_value" t-esc="state.data.calendar.my_leave_days"/> Day(s)
+                                <div class="o_lod_muted">My Leave</div>
+                            </div>
+                            <div class="o_lod_legend_stat">
+                                <span class="o_lod_legend_stat_value" t-esc="state.data.calendar.my_leave_request_days"/> Day(s)
+                                <div class="o_lod_muted">My Leave Request</div>
+                            </div>
+                            <div class="o_lod_legend_stat">
+                                <span class="o_lod_legend_stat_value" t-esc="state.data.calendar.team_leave_days"/> Day(s)
+                                <div class="o_lod_muted">Team Leave</div>
+                            </div>
+                            <div class="o_lod_legend_stat">
+                                <span class="o_lod_legend_stat_value" t-esc="state.data.calendar.notify_count"/>
+                                <div class="o_lod_muted">Notify</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Status Summary + Birthdays/Anniversaries -->
+                <div class="o_lod_card o_lod_card_wide">
+                    <div class="o_lod_card_split">
+                        <div class="o_lod_requests_wrap">
+                            <div class="o_lod_section_title">
+                                <span class="logic-icon-badge logic-badge-orange"><i class="fa fa-tasks"/></span>
+                                Request Status Summary
+                            </div>
+                            <div class="o_lod_request_cards">
+                                <div class="o_lod_request_card">
+                                    <div class="o_lod_request_card_header">
+                                        <span>Leave</span>
+                                        <button class="btn btn-sm btn-outline-primary" t-on-click="onRaiseLeaveRequest">Raise Request</button>
+                                    </div>
+                                    <div class="o_lod_request_stats">
+                                        <div><b t-esc="state.data.requests.leave.raised"/> Raised</div>
+                                        <div><b t-esc="state.data.requests.leave.pending"/> Pending</div>
+                                        <div><b t-esc="state.data.requests.leave.approved"/> Approved</div>
+                                        <div><b t-esc="state.data.requests.leave.rejected"/> Rejected/Cancelled</div>
+                                    </div>
+                                </div>
+                                <div class="o_lod_request_card">
+                                    <div class="o_lod_request_card_header">
+                                        <span>Attendance Regularization</span>
+                                        <button class="btn btn-sm btn-outline-primary" t-on-click="onRaiseRegularization">Raise Request</button>
+                                    </div>
+                                    <div class="o_lod_request_stats">
+                                        <div><b t-esc="state.data.requests.regularization.raised"/> Raised</div>
+                                        <div><b t-esc="state.data.requests.regularization.pending"/> Pending</div>
+                                        <div><b t-esc="state.data.requests.regularization.approved"/> Approved</div>
+                                        <div><b t-esc="state.data.requests.regularization.rejected"/> Rejected/Cancelled</div>
+                                    </div>
+                                </div>
+                                <div class="o_lod_request_card">
+                                    <div class="o_lod_request_card_header">
+                                        <span>Work From Home</span>
+                                        <button class="btn btn-sm btn-outline-primary" t-on-click="onRaiseWfhRequest">Raise Request</button>
+                                    </div>
+                                    <div class="o_lod_request_stats">
+                                        <div><b t-esc="state.data.requests.wfh.raised"/> Raised</div>
+                                        <div><b t-esc="state.data.requests.wfh.pending"/> Pending</div>
+                                        <div><b t-esc="state.data.requests.wfh.approved"/> Approved</div>
+                                        <div><b t-esc="state.data.requests.wfh.rejected"/> Rejected/Cancelled</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="o_lod_people_wrap">
+                            <div class="o_lod_section_title">
+                                <span class="logic-icon-badge logic-badge-red"><i class="fa fa-gift"/></span>
+                                Birthdays &amp; Anniversaries
+                            </div>
+                            <div class="o_lod_people_block">
+                                <div class="o_lod_muted">Today</div>
+                                <div t-if="state.data.birthdays.today.length === 0 and state.data.anniversaries.today.length === 0" class="o_lod_muted">
+                                    None today
+                                </div>
+                                <div t-foreach="state.data.birthdays.today" t-as="person" t-key="person.name" class="o_lod_person_row">
+                                    <i class="fa fa-birthday-cake"/> <span t-esc="person.name"/>
+                                </div>
+                                <div t-foreach="state.data.anniversaries.today" t-as="person" t-key="person.name" class="o_lod_person_row">
+                                    <i class="fa fa-star"/> <span t-esc="person.name"/> (<t t-esc="person.years"/> yr)
+                                </div>
+                            </div>
+                            <div class="o_lod_people_block">
+                                <div class="o_lod_muted">Upcoming</div>
+                                <div t-foreach="state.data.birthdays.upcoming" t-as="person" t-key="person.name" class="o_lod_person_row">
+                                    <i class="fa fa-birthday-cake"/> <span t-esc="person.name"/>
+                                    <span class="o_lod_muted" t-esc="formatPersonDate(person.date)"/>
+                                </div>
+                                <div t-foreach="state.data.anniversaries.upcoming" t-as="person" t-key="person.name" class="o_lod_person_row">
+                                    <i class="fa fa-star"/> <span t-esc="person.name"/> (<t t-esc="person.years"/> yr)
+                                    <span class="o_lod_muted" t-esc="formatPersonDate(person.date)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <button t-if="state.data" class="logic-fab" t-on-click="onRaiseLeaveRequest">
+                <i class="fa fa-plus-circle"/> Apply Leave
+            </button>
+        </div>
+    </t>
+
+</templates>

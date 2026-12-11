@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_attendance_view_list_regularize_button" model="ir.ui.view">
+        <field name="name">hr.attendance.list.regularize.button</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="attendance_live_counter.hr_attendance_view_list_attendance_live_counter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='device_ref_out']" position="after">
+                <button type="object" name="action_open_regularize_wizard"
+                        string="Regularize" class="btn-link"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_calendar_logic" model="ir.ui.view">
+        <field name="name">hr.attendance.calendar.logic.leave.attendance</field>
+        <field name="model">hr.attendance</field>
+        <field name="arch" type="xml">
+            <calendar string="Attendance Calendar" date_start="check_in" date_stop="check_out"
+                      mode="month" color="is_late" quick_create="0">
+                <field name="employee_id"/>
+                <field name="worked_hours"/>
+                <field name="is_remote_work"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="hr_attendance_action_calendar_my" model="ir.actions.act_window">
+        <field name="name">My Attendance Calendar</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">calendar,list</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+    </record>
+</odoo>

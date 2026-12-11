@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="otm_leave_attendance.AbsenteesOverview">
+        <div class="abo-container">
+            <div class="abo-header">
+                <h2>Absentees</h2>
+                <div class="abo-filters">
+                    <input type="text" class="form-control abo-search"
+                           placeholder="Search employee or department..."
+                           t-on-input="onSearchInput"/>
+                    <select class="form-select" t-on-change="onEmployeeChange">
+                        <option value="">All Employees</option>
+                        <t t-foreach="state.employees" t-as="opt" t-key="opt.id">
+                            <option t-att-value="opt.id">
+                                <t t-esc="opt.name"/>
+                            </option>
+                        </t>
+                    </select>
+                    <input type="date" class="form-control"
+                           t-att-value="state.dateFrom"
+                           t-on-change="(ev) => this.onDateChange(ev, 'dateFrom')"/>
+                    <span class="abo-to">to</span>
+                    <input type="date" class="form-control"
+                           t-att-value="state.dateTo"
+                           t-on-change="(ev) => this.onDateChange(ev, 'dateTo')"/>
+                    <button class="btn btn-outline-secondary" type="button" t-on-click="onToday">
+                        Today
+                    </button>
+                    <button class="btn btn-outline-secondary" type="button" t-on-click="onYesterday">
+                        Yesterday
+                    </button>
+                    <button class="btn btn-success" type="button" t-on-click="onExportCsv">
+                        <i class="fa fa-file-excel-o"/> Export
+                    </button>
+                </div>
+            </div>
+
+            <div class="abo-table-wrap" t-if="!state.loading">
+                <table class="abo-table">
+                    <thead>
+                        <tr>
+                            <th class="abo-th-employee">Employee</th>
+                            <th>Department</th>
+                            <th>Date</th>
+                            <th>Day</th>
+                            <th class="abo-th-action"/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="filteredRows" t-as="row" t-key="row.employee_id + '_' + row.absent_date">
+                            <tr>
+                                <td class="abo-td-employee">
+                                    <t t-esc="row.employee_name"/>
+                                </td>
+                                <td class="abo-td-department">
+                                    <t t-esc="row.department"/>
+                                </td>
+                                <td class="abo-td-center abo-flag-yes">
+                                    <t t-esc="row.absent_date"/>
+                                </td>
+                                <td class="abo-td-center">
+                                    <t t-esc="row.weekday"/>
+                                </td>
+                                <td class="abo-td-center">
+                                    <button class="btn btn-link abo-regularize-btn" type="button"
+                                            t-on-click="() => this.onRegularize(row)">
+                                        Regularize
+                                    </button>
+                                </td>
+                            </tr>
+                        </t>
+                        <tr t-if="!filteredRows.length">
+                            <td class="abo-td-empty" colspan="5">
+                                No absentees found for this range.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="abo-loading" t-if="state.loading">Loading...</div>
+        </div>
+    </t>
+</templates>

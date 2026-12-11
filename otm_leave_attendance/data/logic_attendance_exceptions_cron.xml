@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cron_check_missed_punches" model="ir.cron">
+        <field name="name">Leave &amp; Attendance: Check Missed Punches</field>
+        <field name="model_id" ref="model_hr_attendance"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_check_missed_punches()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <!-- Runs once daily starting from whenever this module is
+             installed/upgraded. Adjust the exact time of day in
+             Settings > Technical > Automation > Scheduled Actions ->
+             this action -> Next Execution Date, e.g. to 11:00 AM so
+             it fires well after the expected clock-in time. -->
+    </record>
+</odoo>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_leave_type_view_list" model="ir.ui.view">
+        <field name="name">logic.leave.type.list</field>
+        <field name="model">logic.leave.type</field>
+        <field name="arch" type="xml">
+            <list string="Leave Types">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="max_days"/>
+                <field name="allow_carry_forward"/>
+                <field name="allow_half_day"/>
+                <field name="allow_hourly"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="logic_leave_type_view_form" model="ir.ui.view">
+        <field name="name">logic.leave.type.form</field>
+        <field name="model">logic.leave.type</field>
+        <field name="arch" type="xml">
+            <form string="Leave Type">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Casual Leave"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="icon"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                            <field name="is_comp_off_type"/>
+                            <field name="is_wfh_type"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Balance Rules" name="balance_rules">
+                            <group>
+                                <group>
+                                    <field name="max_days"/>
+                                    <field name="min_days"/>
+                                    <field name="monthly_accrual"/>
+                                </group>
+                                <group>
+                                    <field name="allow_carry_forward"/>
+                                    <field name="carry_forward_limit" invisible="not allow_carry_forward"/>
+                                    <field name="allow_negative_balance"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Restrictions" name="restrictions">
+                            <group>
+                                <group>
+                                    <field name="gender_restriction"/>
+                                    <field name="department_ids" widget="many2many_tags"/>
+                                    <field name="employment_type_ids" widget="many2many_tags"/>
+                                </group>
+                                <group>
+                                    <field name="notice_period_days"/>
+                                    <field name="restrict_during_probation"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Application Options" name="application_options">
+                            <group>
+                                <field name="allow_half_day"/>
+                                <field name="allow_hourly"/>
+                                <field name="requires_attachment"/>
+                            </group>
+                        </page>
+                        <page string="Automatic Allocation" name="auto_allocation">
+                            <group>
+                                <field name="auto_allocate_after_years"/>
+                                <field name="auto_allocate_days" invisible="not auto_allocate_after_years"/>
+                            </group>
+                            <p class="text-muted" invisible="not auto_allocate_after_years">
+                                A daily scheduled job checks every employee's Joining Date and grants
+                                this allocation automatically, exactly once, the day they cross this
+                                many years of service - e.g. set to 1 for "granted after 1 year".
+                            </p>
+                        </page>
+                        <page string="Approval Workflow" name="approval_workflow">
+                            <field name="approval_level_ids">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="approver_type"/>
+                                    <field name="approver_user_id"/>
+                                    <field name="approver_group_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="logic_leave_type_view_search" model="ir.ui.view">
+        <field name="name">logic.leave.type.search</field>
+        <field name="model">logic.leave.type</field>
+        <field name="arch" type="xml">
+            <search string="Leave Types">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="logic_leave_type_action" model="ir.actions.act_window">
+        <field name="name">Leave Types</field>
+        <field name="res_model">logic.leave.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first leave type</p>
+        </field>
+    </record>
+</odoo>

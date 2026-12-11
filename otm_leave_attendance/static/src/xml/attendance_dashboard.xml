@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="otm_leave_attendance.AttendanceDashboard">
+        <div class="o_laa_root">
+
+            <div t-if="state.loading" class="o_laa_loading">
+                <i class="fa fa-circle-o-notch fa-spin"/> Loading attendance history...
+            </div>
+
+            <div t-elif="state.error and !state.data" class="alert alert-danger m-3">
+                <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>
+            </div>
+
+            <div t-else="" class="o_laa_content">
+
+                <div class="o_laa_header">
+                    <div class="o_laa_month_nav">
+                        <button class="btn btn-link" t-on-click="onPrevMonth"><i class="fa fa-chevron-left"/></button>
+                        <span class="o_laa_month_label" t-esc="monthLabel"/>
+                        <button class="btn btn-link" t-on-click="onNextMonth"><i class="fa fa-chevron-right"/></button>
+                    </div>
+                    <button class="btn btn-outline-primary" t-on-click="onExportCsv">
+                        <i class="fa fa-download"/> Export to CSV
+                    </button>
+                </div>
+
+                <div class="o_laa_stats_grid">
+                    <div class="o_laa_stat">
+                        <div class="o_laa_stat_icon"><i class="fa fa-clock-o"/></div>
+                        <div class="o_laa_stat_value" t-esc="statsAverageWorkingHoursLabel"/>
+                        <div class="o_laa_stat_label">Average Working Hours</div>
+                    </div>
+                    <div class="o_laa_stat">
+                        <div class="o_laa_stat_icon"><i class="fa fa-sign-in"/></div>
+                        <div class="o_laa_stat_value" t-esc="state.data.stats.average_in_time"/>
+                        <div class="o_laa_stat_label">Average In Time</div>
+                    </div>
+                    <div class="o_laa_stat">
+                        <div class="o_laa_stat_icon"><i class="fa fa-sign-out"/></div>
+                        <div class="o_laa_stat_value" t-esc="state.data.stats.average_out_time"/>
+                        <div class="o_laa_stat_label">Average Out Time</div>
+                    </div>
+                    <div class="o_laa_stat">
+                        <div class="o_laa_stat_icon"><i class="fa fa-money"/></div>
+                        <div class="o_laa_stat_value" t-esc="state.data.stats.paid_days"/>
+                        <div class="o_laa_stat_label">Paid Days</div>
+                    </div>
+                </div>
+
+                <table class="o_laa_table table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Worked Hours</th>
+                            <th>Remark</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="row" t-key="row.date"
+                            t-att-class="'o_laa_row o_laa_status_' + row.status">
+                            <td>
+                                <span t-esc="row.date"/>
+                                <span class="o_laa_weekday" t-esc="row.weekday"/>
+                            </td>
+                            <td t-esc="row.checkInLabel"/>
+                            <td t-esc="row.checkOutLabel"/>
+                            <td t-esc="row.workedHoursLabel"/>
+                            <td>
+                                <span class="o_laa_remark_badge" t-esc="row.remarkLabel"/>
+                                <i t-if="row.is_late" class="fa fa-exclamation-circle o_laa_late_icon" title="Late"/>
+                                <i t-if="row.is_remote_work" class="fa fa-home o_laa_remote_icon" title="Remote Work"/>
+                            </td>
+                            <td>
+                                <button t-if="row.canRegularize" class="btn btn-sm btn-outline-secondary"
+                                        t-on-click="() => this.onRegularize(row)">
+                                    Regularize
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </t>
+
+</templates>

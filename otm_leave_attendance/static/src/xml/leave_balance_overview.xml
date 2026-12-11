@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="otm_leave_attendance.LeaveBalanceOverview">
+        <div class="obl-container">
+            <div class="obl-header">
+                <h2>All Employees Leave Balance</h2>
+                <div class="obl-filters">
+                    <input type="text" class="form-control obl-search"
+                           placeholder="Search employee or department..."
+                           t-on-input="onSearchInput"/>
+                    <select class="form-select" t-on-change="onDepartmentChange">
+                        <option value="">All Departments</option>
+                        <t t-foreach="state.departments" t-as="dept" t-key="dept.id">
+                            <option t-att-value="dept.id">
+                                <t t-esc="dept.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+            </div>
+
+            <div class="obl-legend">
+                <span class="obl-legend-dot obl-cell-ok"/> Healthy
+                <span class="obl-legend-dot obl-cell-low"/> Low (&lt;= 2 days)
+                <span class="obl-legend-dot obl-cell-zero"/> Zero / Negative
+            </div>
+
+            <div class="obl-table-wrap" t-if="!state.loading">
+                <table class="obl-table">
+                    <thead>
+                        <tr>
+                            <th class="obl-th-employee">Employee</th>
+                            <th class="obl-th-department">Department</th>
+                            <t t-foreach="state.leaveTypes" t-as="ltype" t-key="ltype.id">
+                                <th class="obl-th-leavetype">
+                                    <t t-esc="ltype.name"/>
+                                </th>
+                            </t>
+                            <th class="obl-th-total">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="filteredRows" t-as="row" t-key="row.employee_id">
+                            <tr>
+                                <td class="obl-td-employee">
+                                    <t t-esc="row.employee_name"/>
+                                </td>
+                                <td class="obl-td-department">
+                                    <t t-esc="row.department"/>
+                                </td>
+                                <t t-foreach="state.leaveTypes" t-as="ltype" t-key="ltype.id">
+                                    <td t-attf-class="obl-td-balance {{cellClass(row.balances[ltype.id])}}">
+                                        <t t-esc="formatValue(row.balances[ltype.id])"/>
+                                    </td>
+                                </t>
+                                <td class="obl-td-total">
+                                    <t t-esc="formatValue(row.total)"/>
+                                </td>
+                            </tr>
+                        </t>
+                        <tr t-if="!filteredRows.length">
+                            <td class="obl-td-empty" t-attf-colspan="{{state.leaveTypes.length + 3}}">
+                                No employees match your search.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="obl-loading" t-if="state.loading">Loading...</div>
+        </div>
+    </t>
+</templates>

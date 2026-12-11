@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="otm_leave_attendance.LeaveBalanceRing">
+        <div class="o_llb_ring_wrap">
+            <canvas t-ref="canvas"/>
+            <div class="o_llb_ring_center">
+                <div class="o_llb_ring_value" t-esc="balanceLabel"/>
+                <div class="o_llb_ring_label">Balance</div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="otm_leave_attendance.LeaveBalanceDashboard">
+        <div class="o_llb_root">
+            <h2 class="o_llb_page_title">My Leave Balance</h2>
+
+            <div t-if="state.loading" class="o_llb_loading">
+                <i class="fa fa-circle-o-notch fa-spin"/> Loading...
+            </div>
+
+            <div t-elif="state.error and !state.data" class="alert alert-danger m-3">
+                <i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/>
+            </div>
+
+            <div t-else="" class="o_llb_grid">
+                <div t-foreach="state.data.leave_types" t-as="leaveType" t-key="leaveType.id"
+                     t-attf-class="o_llb_card o_llb_color_{{leaveType.color}}">
+                    <div class="o_llb_card_header">
+                        <span class="o_llb_card_title">
+                            <i t-if="leaveType.icon" t-attf-class="fa {{leaveType.icon}}"/>
+                            <t t-esc="leaveType.name"/>
+                        </span>
+                        <button class="btn btn-sm btn-outline-primary" t-on-click="() => this.onApplyLeave(leaveType.id)">
+                            Apply Leave
+                        </button>
+                    </div>
+                    <div class="o_llb_card_body">
+                        <LeaveBalanceRing leaveType="leaveType"/>
+                        <div class="o_llb_stats">
+                            <div class="o_llb_stat">
+                                <div class="o_llb_stat_value o_llb_text_blue" t-esc="formatDays(leaveType.accrued)"/>
+                                <div class="o_llb_stat_label">Accrued</div>
+                            </div>
+                            <div class="o_llb_stat">
+                                <div class="o_llb_stat_value o_llb_text_orange" t-esc="formatDays(leaveType.used)"/>
+                                <div class="o_llb_stat_label">Used</div>
+                            </div>
+                            <div class="o_llb_stat">
+                                <div class="o_llb_stat_value o_llb_text_purple" t-esc="formatDays(leaveType.requested)"/>
+                                <div class="o_llb_stat_label">Requested</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button t-if="state.data" class="logic-fab" t-on-click="() => this.onApplyLeave(false)">
+                <i class="fa fa-plus-circle"/> Apply Leave
+            </button>
+        </div>
+    </t>
+
+</templates>

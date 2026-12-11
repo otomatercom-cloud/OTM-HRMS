@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_approval_level_view_list" model="ir.ui.view">
+        <field name="name">logic.approval.level.list</field>
+        <field name="model">logic.approval.level</field>
+        <field name="arch" type="xml">
+            <list string="Approval Levels" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="approver_type"/>
+                <field name="approver_user_id" invisible="approver_type != 'specific_user'"/>
+                <field name="approver_group_id" invisible="approver_type != 'group'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="logic_approval_level_view_form" model="ir.ui.view">
+        <field name="name">logic.approval.level.form</field>
+        <field name="model">logic.approval.level</field>
+        <field name="arch" type="xml">
+            <form string="Approval Level">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="approver_type"/>
+                            <field name="approver_user_id" invisible="approver_type != 'specific_user'"/>
+                            <field name="approver_group_id" invisible="approver_type != 'group'"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="logic_approval_level_view_search" model="ir.ui.view">
+        <field name="name">logic.approval.level.search</field>
+        <field name="model">logic.approval.level</field>
+        <field name="arch" type="xml">
+            <search string="Approval Levels">
+                <field name="name"/>
+                <field name="approver_type"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="logic_approval_level_action" model="ir.actions.act_window">
+        <field name="name">Approval Levels</field>
+        <field name="res_model">logic.approval.level</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define a reusable approval step</p>
+            <p>Approval Levels are reusable building blocks (e.g. "Reporting Manager",
+               "Department Head") that Leave Types and other workflows will chain
+               together into their own approval sequence.</p>
+        </field>
+    </record>
+</odoo>

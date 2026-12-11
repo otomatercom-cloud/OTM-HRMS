@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root"
+              name="Leave &amp; Attendance"
+              sequence="20"
+              groups="group_employee"
+              web_icon="otm_leave_attendance,static/description/icon.png"/>
+
+    <!-- Employee-facing. -->
+    <menuitem id="menu_overview"
+              name="Overview"
+              parent="menu_root"
+              action="logic_overview_dashboard_action"
+              sequence="0"/>
+
+    <menuitem id="menu_live_attendance"
+              name="Live Attendance"
+              parent="menu_root"
+              action="attendance_live_counter.action_attendance_live_counter_dashboard"
+              sequence="1"/>
+
+    <menuitem id="menu_attendance_history"
+              name="Attendance History"
+              parent="menu_root"
+              action="logic_attendance_dashboard_action"
+              sequence="2"/>
+
+    <menuitem id="menu_attendance_calendar"
+              name="Attendance Calendar"
+              parent="menu_root"
+              action="hr_attendance_action_calendar_my"
+              sequence="3"/>
+
+    <menuitem id="menu_leave_balance"
+              name="My Leave Balance"
+              parent="menu_root"
+              action="logic_leave_balance_dashboard_action"
+              sequence="4"/>
+
+    <menuitem id="menu_my_leaves"
+              name="My Leaves"
+              parent="menu_root"
+              action="logic_leave_request_action_my"
+              sequence="5"/>
+
+    <menuitem id="menu_my_regularizations"
+              name="My Regularizations"
+              parent="menu_root"
+              action="logic_regularization_request_action_my"
+              sequence="6"/>
+
+    <menuitem id="menu_my_comp_off"
+              name="My Comp Off"
+              parent="menu_root"
+              action="logic_comp_off_action_my"
+              sequence="7"/>
+
+    <menuitem id="menu_holiday_calendar"
+              name="Holiday Calendar"
+              parent="menu_root"
+              action="logic_holiday_action"
+              sequence="10"/>
+
+    <!-- Manager+ : team visibility and approvals raised against them. -->
+    <menuitem id="menu_team_calendar"
+              name="Team Calendar"
+              parent="menu_root"
+              action="logic_leave_request_action_team_calendar"
+              groups="group_reporting_manager"
+              sequence="40"/>
+
+    <menuitem id="menu_attendance_exceptions"
+              name="Attendance Exceptions"
+              parent="menu_root"
+              action="logic_attendance_exceptions_dashboard_action"
+              groups="group_reporting_manager"
+              sequence="41"/>
+
+    <menuitem id="menu_approvals"
+              name="Approvals"
+              parent="menu_root"
+              groups="group_reporting_manager"
+              sequence="50"/>
+
+    <menuitem id="menu_leave_requests_to_approve"
+              name="Leave Requests to Approve"
+              parent="menu_approvals"
+              action="logic_leave_request_action_to_approve"
+              sequence="5"/>
+
+    <menuitem id="menu_regularizations_to_approve"
+              name="Regularizations to Approve"
+              parent="menu_approvals"
+              action="logic_regularization_request_action_to_approve"
+              sequence="7"/>
+
+    <menuitem id="menu_approval_trail"
+              name="Approval Trail"
+              parent="menu_approvals"
+              action="logic_approval_line_action"
+              sequence="10"/>
+
+    <!-- Day-to-day HR processing: holidays, allocations, all requests,
+         attendance records/import. -->
+    <menuitem id="menu_hr_processing"
+              name="HR Processing"
+              parent="menu_root"
+              groups="group_hr_executive"
+              sequence="70"/>
+
+    <menuitem id="menu_leave_requests_all"
+              name="All Leave Requests"
+              parent="menu_hr_processing"
+              action="logic_leave_request_action_all"
+              sequence="5"/>
+
+    <menuitem id="menu_regularizations_all"
+              name="All Regularizations"
+              parent="menu_hr_processing"
+              action="logic_regularization_request_action_all"
+              sequence="7"/>
+
+    <menuitem id="menu_comp_off_all"
+              name="All Comp Off"
+              parent="menu_hr_processing"
+              action="logic_comp_off_action_all"
+              sequence="8"/>
+
+    <menuitem id="menu_holidays_manage"
+              name="Holidays"
+              parent="menu_hr_processing"
+              action="logic_holiday_action_management"
+              sequence="10"/>
+
+    <menuitem id="menu_holidays_import"
+              name="Import Holidays"
+              parent="menu_hr_processing"
+              action="logic_holiday_import_wizard_action"
+              sequence="20"/>
+
+    <menuitem id="menu_leave_allocations"
+              name="Leave Allocations"
+              parent="menu_hr_processing"
+              action="logic_leave_allocation_action"
+              sequence="30"/>
+
+    <menuitem id="menu_leave_balance_overview"
+              name="All Employees Leave Balance"
+              parent="menu_hr_processing"
+              action="logic_leave_balance_overview_action"
+              sequence="35"/>
+
+    <!-- Manual attendance entry reuses attendance_live_counter's own
+         backend screen (editable check-in/out list) rather than
+         duplicating it. -->
+    <menuitem id="menu_attendance_records"
+              name="Attendance Records"
+              parent="menu_hr_processing"
+              action="attendance_live_counter.hr_attendance_action_all_records"
+              sequence="40"/>
+
+    <!-- Separate from the tree view above: a plain Owl table (same
+         columns) with an employee/date filter and CSV export. -->
+    <menuitem id="menu_attendance_records_overview"
+              name="All Attendance Records"
+              parent="menu_hr_processing"
+              action="logic_attendance_records_overview_action"
+              sequence="41"/>
+
+    <!-- Same Owl-table pattern as "All Attendance Records" above, but one
+         row per employee per absent day. -->
+    <menuitem id="menu_absentees_overview"
+              name="Absentees"
+              parent="menu_hr_processing"
+              action="logic_absentees_overview_action"
+              sequence="42"/>
+
+    <menuitem id="menu_attendance_regularize"
+              name="Regularize Attendance"
+              parent="menu_hr_processing"
+              action="logic_attendance_regularize_wizard_action"
+              sequence="45"/>
+
+    <menuitem id="menu_attendance_import"
+              name="Import Attendance"
+              parent="menu_hr_processing"
+              action="logic_attendance_import_wizard_action"
+              sequence="50"/>
+
+    <!-- System configuration: branches, approval templates, leave types,
+         leave policies, employment types, shifts. -->
+    <menuitem id="menu_configuration"
+              name="Configuration"
+              parent="menu_root"
+              groups="group_hr_manager"
+              sequence="100"/>
+
+    <menuitem id="menu_branches"
+              name="Branches"
+              parent="menu_configuration"
+              action="logic_branch_action"
+              sequence="10"/>
+
+    <menuitem id="menu_approval_levels"
+              name="Approval Levels"
+              parent="menu_configuration"
+              action="logic_approval_level_action"
+              sequence="20"/>
+
+    <menuitem id="menu_leave_types"
+              name="Leave Types"
+              parent="menu_configuration"
+              action="logic_leave_type_action"
+              sequence="30"/>
+
+    <menuitem id="menu_leave_policies"
+              name="Leave Policies"
+              parent="menu_configuration"
+              action="logic_leave_policy_action"
+              sequence="40"/>
+
+    <menuitem id="menu_employment_types"
+              name="Employment Types"
+              parent="menu_configuration"
+              action="logic_employment_type_action"
+              sequence="50"/>
+
+    <menuitem id="menu_shifts"
+              name="Shifts"
+              parent="menu_configuration"
+              action="logic_shift_action"
+              sequence="60"/>
+</odoo>

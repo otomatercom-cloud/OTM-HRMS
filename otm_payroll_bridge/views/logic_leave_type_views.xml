@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="logic_leave_type_view_form_payroll_bridge" model="ir.ui.view">
+        <field name="name">logic.leave.type.form.payroll.bridge</field>
+        <field name="model">logic.leave.type</field>
+        <field name="inherit_id" ref="otm_leave_attendance.logic_leave_type_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='auto_allocation']" position="after">
+                <page string="Payroll" name="payroll_bridge">
+                    <group>
+                        <field name="payroll_leave_type_id"/>
+                    </group>
+                    <p class="text-muted" invisible="not payroll_leave_type_id">
+                        Approved requests of this Leave Type will automatically create a
+                        matching, pre-approved Time Off record so Payroll's worked-days
+                        calculation reflects this leave. Make sure the mapped Time Off
+                        Type has "Requires allocation" set to No - balance checking stays
+                        entirely inside this Leave Type's own allocations.
+                    </p>
+                    <p class="text-muted" invisible="payroll_leave_type_id">
+                        No Payroll Time Off Type mapped - approved requests of this Leave
+                        Type will NOT affect payroll calculations.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

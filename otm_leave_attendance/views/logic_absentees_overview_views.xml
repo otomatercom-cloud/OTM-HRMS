@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Absentees: same Owl HTML table + CSV export pattern as "All
+         Attendance Records", scoped to employee/date-range instead of
+         punches. Fresh, never-before-used external id. -->
+    <record id="logic_absentees_overview_action" model="ir.actions.client">
+        <field name="name">Absentees</field>
+        <field name="tag">otm_leave_attendance.absentees_overview</field>
+    </record>
+</odoo>

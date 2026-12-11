@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="otm_leave_attendance.AttendanceRecordsOverview">
+        <div class="aro-container">
+            <div class="aro-header">
+                <h2>All Attendance Records</h2>
+                <div class="aro-filters">
+                    <input type="text" class="form-control aro-search"
+                           placeholder="Search employee or department..."
+                           t-on-input="onSearchInput"/>
+                    <select class="form-select" t-on-change="onEmployeeChange">
+                        <option value="">All Employees</option>
+                        <t t-foreach="state.employees" t-as="opt" t-key="opt.id">
+                            <option t-att-value="opt.id">
+                                <t t-esc="opt.name"/>
+                            </option>
+                        </t>
+                    </select>
+                    <input type="date" class="form-control"
+                           t-att-value="state.dateFrom"
+                           t-on-change="(ev) => this.onDateChange(ev, 'dateFrom')"/>
+                    <span class="aro-to">to</span>
+                    <input type="date" class="form-control"
+                           t-att-value="state.dateTo"
+                           t-on-change="(ev) => this.onDateChange(ev, 'dateTo')"/>
+                    <button class="btn btn-outline-secondary" type="button" t-on-click="onToday">
+                        Today
+                    </button>
+                    <button class="btn btn-outline-secondary" type="button" t-on-click="onYesterday">
+                        Yesterday
+                    </button>
+                    <button class="btn btn-success" type="button" t-on-click="onExportCsv">
+                        <i class="fa fa-file-excel-o"/> Export
+                    </button>
+                </div>
+            </div>
+
+            <div class="aro-table-wrap" t-if="!state.loading">
+                <table class="aro-table">
+                    <thead>
+                        <tr>
+                            <th class="aro-th-employee">Employee</th>
+                            <th>Department</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Worked Hours</th>
+                            <th>Late Arrival</th>
+                            <th>Late By (Hours)</th>
+                            <th>Left Early</th>
+                            <th>Left Early By (Hours)</th>
+                            <th class="aro-th-action"/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="filteredRows" t-as="row" t-key="row.attendance_id">
+                            <tr>
+                                <td class="aro-td-employee">
+                                    <t t-esc="row.employee_name"/>
+                                </td>
+                                <td class="aro-td-department">
+                                    <t t-esc="row.department"/>
+                                </td>
+                                <td>
+                                    <t t-esc="row.check_in"/>
+                                </td>
+                                <td t-attf-class="{{row.is_miss_punch ? 'aro-flag-yes' : ''}}">
+                                    <t t-esc="row.check_out || 'Miss Punch'"/>
+                                </td>
+                                <td class="aro-td-center">
+                                    <t t-esc="row.worked_hours"/>
+                                </td>
+                                <td t-attf-class="aro-td-center {{row.is_late ? 'aro-flag-yes' : ''}}">
+                                    <t t-esc="row.is_late ? 'Yes' : 'No'"/>
+                                </td>
+                                <td class="aro-td-center">
+                                    <t t-esc="row.late_by_hours"/>
+                                </td>
+                                <td t-attf-class="aro-td-center {{row.is_left_early ? 'aro-flag-yes' : ''}}">
+                                    <t t-esc="row.is_left_early ? 'Yes' : 'No'"/>
+                                </td>
+                                <td class="aro-td-center">
+                                    <t t-esc="row.left_early_by_hours"/>
+                                </td>
+                                <td class="aro-td-center">
+                                    <button class="btn btn-link aro-regularize-btn" type="button"
+                                            t-on-click="() => this.onRegularize(row)">
+                                        Regularize
+                                    </button>
+                                </td>
+                            </tr>
+                        </t>
+                        <tr t-if="!filteredRows.length">
+                            <td class="aro-td-empty" colspan="10">
+                                No attendance records found for this range.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="aro-loading" t-if="state.loading">Loading...</div>
+        </div>
+    </t>
+</templates>
