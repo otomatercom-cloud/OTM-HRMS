@@ -25,6 +25,7 @@
         <field name="arch" type="xml">
             <form string="Biometric Device">
                 <header>
+                    <button name="action_bulk_add_users" type="object" string="Add Staff / Students" class="btn-primary"/>
                     <field name="status" widget="statusbar" statusbar_visible="never,online"/>
                 </header>
                 <sheet>
@@ -50,6 +51,22 @@
                             <field name="punches_synced"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Users on Device">
+                            <field name="user_ids">
+                                <list editable="bottom" decoration-success="state == 'active'" decoration-danger="state == 'error'" decoration-muted="state == 'removed'">
+                                    <field name="kind"/>
+                                    <field name="employee_id"/>
+                                    <field name="pin"/>
+                                    <field name="name"/>
+                                    <field name="card" optional="hide"/>
+                                    <field name="state" widget="badge"/>
+                                    <button name="action_push" type="object" string="Send" icon="fa-upload" invisible="state in ('adding','removing')"/>
+                                    <button name="action_remove" type="object" string="Remove Access" icon="fa-trash" confirm="Remove this person from the device?" invisible="state not in ('active','error')"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
                     <p class="text-muted">
                         Online = the device contacted the server in the last 5 minutes.
                         Set the device's Cloud Server / ADMS address to this server's
@@ -124,4 +141,23 @@
               parent="menu_attendance_live_counter_configuration"
               action="otm_iclock_log_action"
               sequence="25"/>
+
+    <record id="otm_iclock_user_bulk_view_form" model="ir.ui.view">
+        <field name="name">otm.iclock.user.bulk.form</field>
+        <field name="model">otm.iclock.user.bulk</field>
+        <field name="arch" type="xml">
+            <form string="Add Users to Device">
+                <group>
+                    <field name="device_id" readonly="1"/>
+                    <field name="employee_ids" widget="many2many_tags"/>
+                    <field name="kind"/>
+                    <field name="lines" placeholder="1001,Anu Das&#10;1002,Rahul K"/>
+                </group>
+                <footer>
+                    <button name="action_add" type="object" string="Add to Device" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
 </odoo>

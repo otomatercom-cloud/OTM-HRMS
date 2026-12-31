@@ -23,6 +23,7 @@ class OtmIclockDevice(models.Model):
         help='Door devices only record entry/exit in Door Logs and never '
              'touch employee attendance.',
     )
+    user_ids = fields.One2many('otm.iclock.user', 'device_id', string='Users on Device')
     log_count = fields.Integer(compute='_compute_log_count')
     approved = fields.Boolean(
         default=True,
@@ -46,6 +47,14 @@ class OtmIclockDevice(models.Model):
         counts = {d.id: c for d, c in data}
         for rec in self:
             rec.log_count = counts.get(rec.id, 0)
+
+    def action_bulk_add_users(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window', 'name': 'Add Users to Device',
+            'res_model': 'otm.iclock.user.bulk', 'view_mode': 'form', 'target': 'new',
+            'context': {'default_device_id': self.id},
+        }
 
     def action_view_logs(self):
         self.ensure_one()

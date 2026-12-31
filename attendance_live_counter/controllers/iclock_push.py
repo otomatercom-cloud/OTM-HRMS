@@ -73,7 +73,7 @@ from datetime import datetime
 
 import pytz
 
-from odoo import http
+from odoo import fields, http
 from odoo.http import request
 
 _logger = logging.getLogger(__name__)
@@ -253,10 +253,36 @@ class IclockPushController(http.Controller):
     def iclock_getrequest(self, **kwargs):
         serial = kwargs.get("SN") or kwargs.get("sn") or "unknown"
         ip = request.httprequest.headers.get("X-Forwarded-For", request.httprequest.remote_addr or "").split(",")[0].strip()
-        request.env(su=True)["otm.iclock.device"]._touch(serial, ip)
+        env = request.env(su=True)
+        device = env["otm.iclock.device"]._touch(serial, ip)
+        if device and device.approved:
+            cmds = env["otm.iclock.command"].search(
+                [("device_id", "=", device.id), ("state", "=", "pending")], order="id", limit=10)
+            if cmds:
+                cmds.write({"state": "sent", "sent_date": fields.Datetime.now()})
+                body = "\n".join("C:%d:%s" % (c.id, c.command) for c in cmds)
+                return request.make_response(body, headers=[("Content-Type", "text/plain")])
         # The device periodically asks "any commands queued for me?"
         # (e.g. remote reboot, time sync, remote user enrollment). Odoo
         # never queues device commands, so always answer empty - a
         # device still expects SOME response here to consider itself
         # online with the server, even though there's nothing to send.
+        return request.make_response("OK", headers=[("Content-Type", "text/plain")])
+
+    @http.route("/iclock/devicecmd", type="http", auth="none", methods=["POST"], csrf=False, save_session=False)
+    def iclock_devicecmd(self, **kwargs):
+        # The device reports the result of commands it fetched, one per
+        # line: ID=<id>&Return=<code>&CMD=<name>
+        env = request.env(su=True)
+        serial = kwargs.get("SN") or kwargs.get("sn") or ""
+        device = env["otm.iclock.device"].search([("serial", "=", serial), ("approved", "=", True)], limit=1)
+        if device:
+            for line in (request.httprequest.get_data(as_text=True) or "").splitlines():
+                params = dict(p.split("=", 1) for p in line.strip().split("&") if "=" in p)
+                try:
+                    cmd_id, code = int(params.get("ID", "")), int(params.get("Return", "-1"))
+                except ValueError:
+                    continue
+                env["otm.iclock.command"].search(
+                    [("id", "=", cmd_id), ("device_id", "=", device.id)])._ack(code)
         return request.make_response("OK", headers=[("Content-Type", "text/plain")])
