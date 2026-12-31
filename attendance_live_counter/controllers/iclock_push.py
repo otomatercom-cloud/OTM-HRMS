@@ -118,6 +118,15 @@ def _parse_attlog_line(line):
     return None
 
 
+def _parse_extra(line):
+    parts = re.split(r"\t+", line)
+    if len(parts) < 2:
+        parts = re.split(r" {2,}", line)
+    status = parts[2].strip() if len(parts) > 2 else ""
+    verify = parts[3].strip() if len(parts) > 3 else ""
+    return status, verify
+
+
 class IclockPushController(http.Controller):
 
     def _is_serial_allowed(self, env, serial):
@@ -139,7 +148,7 @@ class IclockPushController(http.Controller):
         env = request.env(su=True)
         serial = kwargs.get("SN") or kwargs.get("sn") or "unknown"
         ip = request.httprequest.headers.get("X-Forwarded-For", request.httprequest.remote_addr or "").split(",")[0].strip()
-        env["otm.iclock.device"]._touch(serial, ip)
+        device_rec = env["otm.iclock.device"]._touch(serial, ip)
 
         if request.httprequest.method == "GET":
             # Device handshake/registration ping on first contact, or
@@ -186,6 +195,27 @@ class IclockPushController(http.Controller):
 
             device_id, local_dt = parsed
             device_ref = self._device_ref(serial, line)
+            if device_rec and device_rec.purpose == "door":
+                # Door device: log entry/exit only, never touch attendance.
+                try:
+                    if env["otm.iclock.log"].search_count([("ref", "=", device_ref)]):
+                        duplicate += 1
+                        continue
+                    status_code, verify = _parse_extra(line)
+                    employee = env["hr.employee"].search([("attendance_device_id", "=", device_id)], limit=1)
+                    env["otm.iclock.log"].create({
+                        "device_id": device_rec.id, "pin": device_id,
+                        "employee_id": employee.id or False,
+                        "punch_time": _to_utc_string(local_dt),
+                        "status_code": status_code,
+                        "direction": env["otm.iclock.log"]._direction_from_status(status_code),
+                        "verify_mode": verify, "ref": device_ref,
+                    })
+                    synced += 1
+                except Exception:
+                    _logger.exception("iclock: error saving door log SN=%s line=%r", serial, raw_line)
+                    errors += 1
+                continue
             try:
                 result = env["hr.employee"].sync_essl_punch(
                     secret, device_id, _to_utc_string(local_dt), device_ref,

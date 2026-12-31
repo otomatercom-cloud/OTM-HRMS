@@ -7,6 +7,7 @@
             <list string="Biometric Devices" decoration-success="status == 'online'" decoration-danger="status == 'offline'" decoration-muted="status == 'never'">
                 <field name="name"/>
                 <field name="serial"/>
+                <field name="purpose"/>
                 <field name="status" widget="badge" decoration-success="status == 'online'" decoration-danger="status == 'offline'" decoration-muted="status == 'never'"/>
                 <field name="last_seen"/>
                 <field name="last_push"/>
@@ -27,11 +28,17 @@
                     <field name="status" widget="statusbar" statusbar_visible="never,online"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="log_count" widget="statinfo" string="Door Logs"/>
+                        </button>
+                    </div>
                     <widget name="web_ribbon" title="Not Approved" bg_color="text-bg-warning" invisible="approved"/>
                     <group>
                         <group>
                             <field name="name"/>
                             <field name="serial"/>
+                            <field name="purpose"/>
                             <field name="approved"/>
                             <field name="active" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
@@ -68,4 +75,53 @@
               parent="menu_attendance_live_counter_configuration"
               action="otm_iclock_device_action"
               sequence="20"/>
+
+    <record id="otm_iclock_log_view_list" model="ir.ui.view">
+        <field name="name">otm.iclock.log.list</field>
+        <field name="model">otm.iclock.log</field>
+        <field name="arch" type="xml">
+            <list string="Door Logs" create="0" edit="0">
+                <field name="punch_time"/>
+                <field name="employee_id"/>
+                <field name="pin"/>
+                <field name="direction" widget="badge" decoration-success="direction == 'in'" decoration-warning="direction == 'out'"/>
+                <field name="device_id"/>
+                <field name="status_code" optional="hide"/>
+                <field name="verify_mode" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="otm_iclock_log_view_search" model="ir.ui.view">
+        <field name="name">otm.iclock.log.search</field>
+        <field name="model">otm.iclock.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="pin"/>
+                <field name="device_id"/>
+                <filter name="today" string="Today" domain="[('punch_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter name="entry" string="Entry" domain="[('direction', '=', 'in')]"/>
+                <filter name="exit" string="Exit" domain="[('direction', '=', 'out')]"/>
+                <group string="Group By">
+                    <filter name="g_emp" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="g_day" string="Day" context="{'group_by': 'punch_time:day'}"/>
+                    <filter name="g_dev" string="Device" context="{'group_by': 'device_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="otm_iclock_log_action" model="ir.actions.act_window">
+        <field name="name">Door Logs</field>
+        <field name="res_model">otm.iclock.log</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="otm_iclock_log_view_search"/>
+    </record>
+
+    <menuitem id="menu_otm_iclock_logs"
+              name="Door Logs"
+              parent="menu_attendance_live_counter_configuration"
+              action="otm_iclock_log_action"
+              sequence="25"/>
 </odoo>

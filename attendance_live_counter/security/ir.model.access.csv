@@ -2,3 +2,5 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_otm_essl_resync_request_officer,otm.essl.resync.request.officer,model_otm_essl_resync_request,hr_attendance.group_hr_attendance_officer,1,1,1,0
 access_otm_iclock_device_manager,otm.iclock.device.manager,model_otm_iclock_device,hr_attendance.group_hr_attendance_manager,1,1,1,1
 access_otm_iclock_device_officer,otm.iclock.device.officer,model_otm_iclock_device,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_otm_iclock_log_manager,otm.iclock.log.manager,model_otm_iclock_log,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_otm_iclock_log_officer,otm.iclock.log.officer,model_otm_iclock_log,hr_attendance.group_hr_attendance_officer,1,0,0,0
