@@ -44,11 +44,27 @@ class HrEmployee(models.Model):
              'eSSL / ZKTeco biometric machine. Used to match incoming punches '
              'from the eTimeTrackLite bridge to this employee. Must be unique.',
     )
+    attendance_manual_checkin_override = fields.Selection([
+        ('company', 'Use Company Setting'),
+        ('allow', 'Always Allow (this employee)'),
+        ('deny', 'Always Disallow (this employee)'),
+    ], string='Manual Check In/Out', default='company', required=True,
+        help='Overrides the company-wide "Allow Manual Check In/Out" setting '
+             'for THIS employee only. Use "Always Allow" for someone without '
+             'reliable biometric device access (e.g. field/remote staff) even '
+             'while the company setting is switched off for everyone else; '
+             'use "Always Disallow" to force device-only punching for one '
+             'person even while the company setting is on. Attendance '
+             'Officers/Managers can always use the buttons regardless of '
+             'this setting.',
+    )
 
-    _sql_constraints = [
-        ('attendance_device_id_uniq', 'unique(attendance_device_id)',
-         'This Biometric Device ID is already assigned to another employee.'),
-    ]
+    # Odoo 19: _sql_constraints is deprecated in favor of models.Constraint
+    # class attributes.
+    _attendance_device_id_uniq = models.Constraint(
+        'unique(attendance_device_id)',
+        'This Biometric Device ID is already assigned to another employee.',
+    )
 
     # --- Helpers ---------------------------------------------------------------
     def _attendance_target_hours(self):
@@ -136,15 +152,26 @@ class HrEmployee(models.Model):
 
     def _can_manual_checkin(self):
         """Whether the CURRENT user is allowed to use the self-service
-        Check In/Check Out buttons. Attendance Officers/Managers can
-        always use them (e.g. to help someone out); everyone else is
-        gated by the company-wide "Allow Manual Check In/Out" setting -
-        meant to be turned off once biometric sync is reliable, so
-        self-service punching can no longer be misused.
+        Check In/Check Out buttons for THIS employee. Attendance
+        Officers/Managers can always use them (e.g. to help someone out).
+        Everyone else is gated first by this employee's own
+        attendance_manual_checkin_override (set on the employee's "Live
+        Attendance" tab) - 'allow'/'deny' forces the answer for just this
+        person regardless of the company setting (e.g. a field employee
+        with no biometric device access, or the reverse: one person who
+        must always use the device even while manual check-in is on for
+        everyone else). Left at 'company' (the default), it falls back to
+        the company-wide "Allow Manual Check In/Out" setting - meant to be
+        turned off once biometric sync is reliable, so self-service
+        punching can no longer be misused.
         """
         self.ensure_one()
         if self.env.user.has_group('hr_attendance.group_hr_attendance_officer'):
             return True
+        if self.attendance_manual_checkin_override == 'allow':
+            return True
+        if self.attendance_manual_checkin_override == 'deny':
+            return False
         return bool(self.company_id.attendance_allow_manual_checkin)
 
     def action_attendance_check_in(self):

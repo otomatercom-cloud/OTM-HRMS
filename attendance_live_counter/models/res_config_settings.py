@@ -27,3 +27,8 @@ class ResConfigSettings(models.TransientModel):
              'with every punch. Set a long random value here and put the '
              'exact same value in the bridge script config.',
     )
+    iclock_allowed_serials = fields.Char(
+        related='company_id.iclock_allowed_serials',
+        readonly=False,
+        string='Allowed Push Device Serials',
+    )

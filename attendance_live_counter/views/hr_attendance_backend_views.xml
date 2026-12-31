@@ -26,6 +26,7 @@
                 <field name="attendance_device_id"/>
                 <field name="attendance_target_hours"/>
                 <field name="attendance_office_start_time" widget="float_time"/>
+                <field name="attendance_manual_checkin_override"/>
             </list>
         </field>
     </record>

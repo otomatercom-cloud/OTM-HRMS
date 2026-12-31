@@ -33,3 +33,17 @@ class ResCompany(models.Model):
              'Officer/Manager) are accepted. Use this once biometric sync is '
              'reliable, to prevent self-service misuse.',
     )
+    iclock_allowed_serials = fields.Char(
+        string='Allowed Push Device Serials',
+        help='Comma-separated list of biometric device serial numbers '
+             'allowed to push attendance punches directly to '
+             '/iclock/cdata (the standard push/ADMS protocol used by '
+             'ZKTeco-type devices, including vendor-branded ones such as '
+             'LanaTime/LanaTechTime). A push from a serial not in this '
+             'list is logged and rejected - unlike the polling bridge '
+             '(essl_bridge.py), this endpoint has no Odoo login of its '
+             'own to rely on, since the device calls it directly, so '
+             'the serial allowlist is the access control here. Leave '
+             'blank to allow any serial (not recommended once this is '
+             'reachable from the open internet).',
+    )

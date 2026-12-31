@@ -15,6 +15,10 @@
                         <group string="Biometric Device">
                             <field name="attendance_device_id"/>
                         </group>
+                        <group string="Self-Service Check In/Out"
+                               groups="hr_attendance.group_hr_attendance_officer">
+                            <field name="attendance_manual_checkin_override"/>
+                        </group>
                     </group>
                 </page>
             </xpath>

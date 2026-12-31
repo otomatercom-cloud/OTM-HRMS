@@ -24,6 +24,10 @@
                              help="Shared secret required from the eTimeTrackLite bridge script when syncing biometric punches.">
                         <field name="essl_sync_secret" password="True" placeholder="Set a long random value..."/>
                     </setting>
+                    <setting string="Allowed Push Device Serials"
+                             help="Comma-separated serial numbers of push/ADMS-capable devices (e.g. LanaTime/LanaTechTime, ZKTeco) allowed to send punches directly to /iclock/cdata. Leave blank to allow any serial.">
+                        <field name="iclock_allowed_serials" placeholder="e.g. AJ1234567890,AJ0987654321"/>
+                    </setting>
                 </block>
             </xpath>
         </field>

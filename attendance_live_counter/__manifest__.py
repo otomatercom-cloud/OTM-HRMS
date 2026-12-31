@@ -22,6 +22,12 @@ Features
   office start time and target hours (per company, overridable per employee).
 * Reusable Attendance Timer OWL component, ready to be reused for future
   break/lunch tracking.
+* Direct push/ADMS receiver (/iclock/cdata, /iclock/getrequest) for
+  push-capable biometric devices (ZKTeco-type hardware, including
+  vendor-branded software such as LanaTime/LanaTechTime) - punches arrive
+  in real time with no separate polling script required, alongside the
+  existing eTimeTrackLite polling bridge (essl_bridge.py) for devices
+  that only support that route.
     """,
     'author': 'Otomater',
     'license': 'LGPL-3',
