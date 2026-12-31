@@ -30,11 +30,17 @@ from .iclock_push import LOCAL_TZ, _to_utc_string
 _logger = logging.getLogger(__name__)
 
 
+def _hdr(headers, name):
+    """Device headers contain underscores, which Odoo's WSGI server drops.
+    nginx re-sends them as X-Fk-<Name> (e.g. dev_id -> X-Fk-Dev-Id)."""
+    return headers.get("X-Fk-" + name.replace("_", "-")) or headers.get(name, "")
+
+
 class FkPushController(http.Controller):
 
     def _reply(self, headers_in, code="OK"):
-        trans_id = headers_in.get("trans_id", "")
-        dev_id = headers_in.get("dev_id", "")
+        trans_id = _hdr(headers_in, "trans_id")
+        dev_id = _hdr(headers_in, "dev_id")
         body = json.dumps({"response_code": code, "result": code})
         return request.make_response(body, headers=[
             ("Content-Type", "application/octet-stream"),
@@ -49,12 +55,12 @@ class FkPushController(http.Controller):
     def fk_cdata(self, **kwargs):
         env = request.env(su=True)
         h = request.httprequest.headers
-        dev_id = h.get("dev_id", "")
-        code = h.get("request_code", "")
+        dev_id = _hdr(h, "dev_id")
+        code = _hdr(h, "request_code")
         ip = (h.get("X-Forwarded-For") or request.httprequest.remote_addr or "").split(",")[0].strip()
         raw = request.httprequest.get_data() or b""
         _logger.info("fk: request_code=%s trans_id=%s dev_id=%s bytes=%d",
-                     code, h.get("trans_id"), dev_id, len(raw))
+                     code, _hdr(h, "trans_id"), dev_id, len(raw))
 
         device = env["otm.iclock.device"]._touch(dev_id, ip)
         if not device or not device.approved:
