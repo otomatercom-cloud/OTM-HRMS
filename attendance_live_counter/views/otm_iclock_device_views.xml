@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="otm_iclock_device_view_list" model="ir.ui.view">
+        <field name="name">otm.iclock.device.list</field>
+        <field name="model">otm.iclock.device</field>
+        <field name="arch" type="xml">
+            <list string="Biometric Devices" decoration-success="status == 'online'" decoration-danger="status == 'offline'" decoration-muted="status == 'never'">
+                <field name="name"/>
+                <field name="serial"/>
+                <field name="status" widget="badge" decoration-success="status == 'online'" decoration-danger="status == 'offline'" decoration-muted="status == 'never'"/>
+                <field name="last_seen"/>
+                <field name="last_push"/>
+                <field name="last_ip"/>
+                <field name="punches_synced"/>
+                <field name="approved" widget="boolean_toggle"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="otm_iclock_device_view_form" model="ir.ui.view">
+        <field name="name">otm.iclock.device.form</field>
+        <field name="model">otm.iclock.device</field>
+        <field name="arch" type="xml">
+            <form string="Biometric Device">
+                <header>
+                    <field name="status" widget="statusbar" statusbar_visible="never,online"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Not Approved" bg_color="text-bg-warning" invisible="approved"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="serial"/>
+                            <field name="approved"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="last_seen"/>
+                            <field name="last_push"/>
+                            <field name="last_ip"/>
+                            <field name="punches_synced"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Online = the device contacted the server in the last 5 minutes.
+                        Set the device's Cloud Server / ADMS address to this server's
+                        domain; it appears here automatically (as Not Approved) on first contact.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="otm_iclock_device_action" model="ir.actions.act_window">
+        <field name="name">Biometric Devices</field>
+        <field name="res_model">otm.iclock.device</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add your biometric devices</p>
+            <p>Enter each device's serial number, or just point the device at this server and approve it here once it appears.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_otm_iclock_devices"
+              name="Biometric Devices"
+              parent="menu_attendance_live_counter_configuration"
+              action="otm_iclock_device_action"
+              sequence="20"/>
+</odoo>

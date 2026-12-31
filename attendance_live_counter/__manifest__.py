@@ -39,6 +39,7 @@ Features
         'views/attendance_dashboard_views.xml',
         'views/hr_attendance_backend_views.xml',
         'views/otm_essl_resync_request_views.xml',
+        'views/otm_iclock_device_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

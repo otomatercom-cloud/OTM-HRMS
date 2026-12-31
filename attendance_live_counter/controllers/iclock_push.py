@@ -121,22 +121,14 @@ def _parse_attlog_line(line):
 class IclockPushController(http.Controller):
 
     def _is_serial_allowed(self, env, serial):
-        # Checked against EVERY company's allowlist, not just the current
-        # user's default company, since the anonymous public user calling
-        # this route (auth='none') has no meaningful "current company" of
-        # its own - a push should be accepted if the serial is registered
-        # anywhere in this database.
+        # Approved registered devices, plus the legacy comma-separated
+        # company field. Unknown serials are auto-listed (not approved)
+        # by _touch so an admin can approve them from the Devices list.
+        if env["otm.iclock.device"].search_count([("serial", "=", serial), ("approved", "=", True)]):
+            return True
         companies = env["res.company"].sudo().search([])
         allowed_raw = ",".join(filter(None, companies.mapped("iclock_allowed_serials")))
-        allowed = {s.strip() for s in allowed_raw.split(",") if s.strip()}
-        if not allowed:
-            # Blank = allow any serial (documented in the field's help
-            # text as "not recommended once reachable from the open
-            # internet", but left permissive by default so a fresh
-            # install doesn't silently reject the very first push before
-            # anyone has had a chance to configure anything).
-            return True
-        return serial in allowed
+        return serial in {s.strip() for s in allowed_raw.split(",") if s.strip()}
 
     def _device_ref(self, serial, raw_line):
         fingerprint = hashlib.md5(raw_line.encode("utf-8", "ignore")).hexdigest()[:12]
@@ -146,6 +138,8 @@ class IclockPushController(http.Controller):
     def iclock_cdata(self, **kwargs):
         env = request.env(su=True)
         serial = kwargs.get("SN") or kwargs.get("sn") or "unknown"
+        ip = request.httprequest.headers.get("X-Forwarded-For", request.httprequest.remote_addr or "").split(",")[0].strip()
+        env["otm.iclock.device"]._touch(serial, ip)
 
         if request.httprequest.method == "GET":
             # Device handshake/registration ping on first contact, or
@@ -216,6 +210,7 @@ class IclockPushController(http.Controller):
                 )
                 errors += 1
 
+        env["otm.iclock.device"]._touch(serial, ip, pushed=synced)
         _logger.info(
             "iclock: SN=%s push batch done - %d synced, %d duplicate, %d errors",
             serial, synced, duplicate, errors,
@@ -226,6 +221,9 @@ class IclockPushController(http.Controller):
 
     @http.route("/iclock/getrequest", type="http", auth="none", methods=["GET"], csrf=False, save_session=False)
     def iclock_getrequest(self, **kwargs):
+        serial = kwargs.get("SN") or kwargs.get("sn") or "unknown"
+        ip = request.httprequest.headers.get("X-Forwarded-For", request.httprequest.remote_addr or "").split(",")[0].strip()
+        request.env(su=True)["otm.iclock.device"]._touch(serial, ip)
         # The device periodically asks "any commands queued for me?"
         # (e.g. remote reboot, time sync, remote user enrollment). Odoo
         # never queues device commands, so always answer empty - a
