@@ -11,15 +11,13 @@ def _clean(value):
 
 
 class OtmIclockUser(models.Model):
-    """A person (staff or student) that should exist on a push device.
+    """PIN -> name directory for a device (staff and students).
 
-    Adding/removing here queues a command that the device fetches on its
-    next poll (/iclock/getrequest), so no direct network access to the
-    device is needed. Face/finger/palm enrollment is still done on the
-    device itself; this creates/removes the user record (PIN + name).
+    Users are enrolled on the device itself; this list only tells Odoo who
+    each PIN is, so Door Logs show names (students have no employee record).
     """
     _name = 'otm.iclock.user'
-    _description = 'Biometric Device User'
+    _description = 'Biometric Device User (name directory)'
     _order = 'device_id, pin'
 
     device_id = fields.Many2one('otm.iclock.device', required=True, ondelete='cascade', index=True)
@@ -28,10 +26,6 @@ class OtmIclockUser(models.Model):
     card = fields.Char(string='Card No.')
     kind = fields.Selection([('staff', 'Staff'), ('student', 'Student'), ('other', 'Other')], default='staff')
     employee_id = fields.Many2one('hr.employee')
-    state = fields.Selection([
-        ('new', 'Not Sent'), ('adding', 'Adding...'), ('active', 'On Device'),
-        ('removing', 'Removing...'), ('removed', 'Removed'), ('error', 'Error'),
-    ], default='new', readonly=True)
     command_ids = fields.One2many('otm.iclock.command', 'user_id')
 
     _pin_unique = models.Constraint('unique(device_id, pin)', 'This PIN already exists on this device.')
@@ -43,28 +37,6 @@ class OtmIclockUser(models.Model):
             self.pin = self.employee_id.attendance_device_id or self.pin
             self.kind = 'staff'
 
-    def _queue(self, action, command):
-        Command = self.env['otm.iclock.command']
-        for rec in self:
-            Command.create({'device_id': rec.device_id.id, 'user_id': rec.id,
-                            'action': action, 'command': command(rec)})
-
-    def action_push(self):
-        self._queue('add', lambda r: (
-            "DATA UPDATE USERINFO PIN=%s\tName=%s\tPri=0\tPasswd=\tCard=%s\tGrp=1\t"
-            "TZ=0000000000000000\tVerify=0\tViceCard=\tStartDatetime=0\tEndDatetime=0"
-            % (_clean(r.pin), _clean(r.name), _clean(r.card))))
-        self.write({'state': 'adding'})
-
-    def action_remove(self):
-        """Delete the user (and their enrolled templates) from the device."""
-        self._queue('remove', lambda r: "DATA DELETE USERINFO PIN=%s" % _clean(r.pin))
-        self.write({'state': 'removing'})
-
-    def unlink(self):
-        if self.filtered(lambda r: r.state in ('active', 'adding')):
-            raise UserError(_('Remove the user from the device first (Remove button), then delete the row.'))
-        return super().unlink()
 
 
 class OtmIclockCommand(models.Model):
@@ -85,13 +57,6 @@ class OtmIclockCommand(models.Model):
         ok = return_code >= 0
         for cmd in self:
             cmd.write({'state': 'done' if ok else 'error', 'result': str(return_code)})
-            user = cmd.user_id
-            if not user:
-                continue
-            if cmd.action == 'add':
-                user.state = 'active' if ok else 'error'
-            elif cmd.action == 'remove':
-                user.state = 'removed' if ok else 'error'
 
 
 class OtmIclockUserBulk(models.TransientModel):
@@ -127,7 +92,6 @@ class OtmIclockUserBulk(models.TransientModel):
                 existing.add(pin)
                 new |= User.create({'device_id': self.device_id.id, 'pin': pin, 'name': name,
                                     'kind': self.kind})
-        new.action_push()
         return {'type': 'ir.actions.client', 'tag': 'display_notification',
-                'params': {'message': _('%d user(s) queued; the device picks them up within about a minute.') % len(new),
+                'params': {'message': _('%d person(s) added to the device directory.') % len(new),
                            'type': 'success', 'next': {'type': 'ir.actions.act_window_close'}}}

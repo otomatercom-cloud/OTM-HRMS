@@ -14,6 +14,7 @@ class OtmIclockLog(models.Model):
     device_id = fields.Many2one('otm.iclock.device', required=True, ondelete='cascade', index=True)
     pin = fields.Char(string='Device ID (PIN)', required=True, index=True)
     employee_id = fields.Many2one('hr.employee', index=True)
+    person_name = fields.Char(compute='_compute_person_name', string='Name')
     punch_time = fields.Datetime(required=True, index=True)
     status_code = fields.Char(help='Raw status code sent by the device.')
     direction = fields.Selection([('in', 'Entry'), ('out', 'Exit'), ('unknown', 'Unknown')],
@@ -22,6 +23,14 @@ class OtmIclockLog(models.Model):
     ref = fields.Char(index=True, copy=False)
 
     _ref_unique = models.Constraint('unique(ref)', 'Duplicate door log line.')
+
+    @api.depends('employee_id', 'pin', 'device_id')
+    def _compute_person_name(self):
+        users = self.env['otm.iclock.user'].search([
+            ('device_id', 'in', self.device_id.ids), ('pin', 'in', self.mapped('pin'))])
+        names = {(u.device_id.id, u.pin): u.name for u in users}
+        for rec in self:
+            rec.person_name = rec.employee_id.name or names.get((rec.device_id.id, rec.pin)) or rec.pin
 
     @api.model
     def _direction_from_status(self, code):

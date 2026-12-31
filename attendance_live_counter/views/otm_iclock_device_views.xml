@@ -52,17 +52,14 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Users on Device">
+                        <page string="People (PIN to Name)">
                             <field name="user_ids">
-                                <list editable="bottom" decoration-success="state == 'active'" decoration-danger="state == 'error'" decoration-muted="state == 'removed'">
+                                <list editable="bottom">
                                     <field name="kind"/>
                                     <field name="employee_id"/>
                                     <field name="pin"/>
                                     <field name="name"/>
                                     <field name="card" optional="hide"/>
-                                    <field name="state" widget="badge"/>
-                                    <button name="action_push" type="object" string="Send" icon="fa-upload" invisible="state in ('adding','removing')"/>
-                                    <button name="action_remove" type="object" string="Remove Access" icon="fa-trash" confirm="Remove this person from the device?" invisible="state not in ('active','error')"/>
                                 </list>
                             </field>
                         </page>
@@ -99,7 +96,8 @@
         <field name="arch" type="xml">
             <list string="Door Logs" create="0" edit="0">
                 <field name="punch_time"/>
-                <field name="employee_id"/>
+                <field name="person_name"/>
+                <field name="employee_id" optional="hide"/>
                 <field name="pin"/>
                 <field name="direction" widget="badge" decoration-success="direction == 'in'" decoration-warning="direction == 'out'"/>
                 <field name="device_id"/>

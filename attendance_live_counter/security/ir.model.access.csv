@@ -8,3 +8,4 @@ access_otm_iclock_user_manager,otm.iclock.user.manager,model_otm_iclock_user,hr_
 access_otm_iclock_user_officer,otm.iclock.user.officer,model_otm_iclock_user,hr_attendance.group_hr_attendance_officer,1,0,0,0
 access_otm_iclock_command_manager,otm.iclock.command.manager,model_otm_iclock_command,hr_attendance.group_hr_attendance_manager,1,1,1,1
 access_otm_iclock_command_officer,otm.iclock.command.officer,model_otm_iclock_command,hr_attendance.group_hr_attendance_officer,1,0,0,0
+access_otm_iclock_user_bulk_manager,otm.iclock.user.bulk.manager,model_otm_iclock_user_bulk,hr_attendance.group_hr_attendance_manager,1,1,1,1
