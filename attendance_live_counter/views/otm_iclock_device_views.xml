@@ -117,14 +117,12 @@
                 <field name="employee_id"/>
                 <field name="pin"/>
                 <field name="device_id"/>
-                <filter name="today" string="Today" domain="[('punch_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
                 <filter name="entry" string="Entry" domain="[('direction', '=', 'in')]"/>
                 <filter name="exit" string="Exit" domain="[('direction', '=', 'out')]"/>
-                <group string="Group By">
-                    <filter name="g_emp" string="Employee" context="{'group_by': 'employee_id'}"/>
-                    <filter name="g_day" string="Day" context="{'group_by': 'punch_time:day'}"/>
-                    <filter name="g_dev" string="Device" context="{'group_by': 'device_id'}"/>
-                </group>
+                <separator/>
+                <filter name="g_emp" string="Employee" context="{'group_by': 'employee_id'}"/>
+                <filter name="g_day" string="Day" context="{'group_by': 'punch_time:day'}"/>
+                <filter name="g_dev" string="Device" context="{'group_by': 'device_id'}"/>
             </search>
         </field>
     </record>
