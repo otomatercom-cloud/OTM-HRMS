@@ -14,7 +14,7 @@ class OtmIclockDevice(models.Model):
     _order = 'name, serial'
 
     name = fields.Char(required=True, help='e.g. Main Gate, Floor 2')
-    serial = fields.Char(string='Serial Number (SN)', required=True, copy=False)
+    serial = fields.Char(string="Serial Number (SN) / Cloud ID", required=True, copy=False)
     company_id = fields.Many2one('res.company', default=lambda self: self.env.company)
     purpose = fields.Selection(
         [('attendance', 'Attendance (creates check-in/out)'),
