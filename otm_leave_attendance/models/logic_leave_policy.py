@@ -48,6 +48,7 @@ class LogicLeavePolicy(models.Model):
                     'date_from': date_from,
                     'date_to': line.date_to,
                     'policy_id': self.id,
+                    'state': 'confirmed',
                 })
 
         if not created:
