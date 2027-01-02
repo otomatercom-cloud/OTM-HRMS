@@ -126,6 +126,19 @@ class LogicLeaveType(models.Model):
                     'Carry Forward Limit cannot exceed Maximum Days for "%s".'
                 ) % leave_type.name)
 
+    def _employee_is_eligible(self, employee):
+        """Same gender / department / employment-type restrictions that are
+        enforced at leave-request submission time. Used by both crons so
+        e.g. Consultants can be excluded from Privilege Leave."""
+        self.ensure_one()
+        if self.gender_restriction != 'all' and employee.gender and employee.gender != self.gender_restriction:
+            return False
+        if self.department_ids and employee.department_id not in self.department_ids:
+            return False
+        if self.employment_type_ids and employee.logic_employment_type_id not in self.employment_type_ids:
+            return False
+        return True
+
     # --- Automatic allocation cron -------------------------------------------
     @api.model
     def _cron_auto_allocate_eligible_leaves(self):
@@ -143,6 +156,8 @@ class LogicLeaveType(models.Model):
             if leave_type.company_id:
                 employee_domain.append(('company_id', '=', leave_type.company_id.id))
             for employee in self.env['hr.employee'].search(employee_domain):
+                if not leave_type._employee_is_eligible(employee):
+                    continue
                 eligible_date = employee.logic_joining_date + relativedelta(years=leave_type.auto_allocate_after_years)
                 if eligible_date > today:
                     continue
